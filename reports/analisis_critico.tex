@@ -22,6 +22,7 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepackage{fancyhdr}
+\usepackage{xurl}
 \usepackage{hyperref}
 \usepackage[spanish,nameinlink,noabbrev]{cleveref}
 
@@ -566,7 +567,7 @@ donde $M_x$ es el número de éxitos después de $x$. La prior nueva para $p_0$ 
 
 \subsection{Intento de reproducción}\label{sec:repro}
 
-No instalé PRISM ni Storm ni ejecuté el código de los autores (la razón y cómo verifiqué la reimplementación están en el anexo). Reimplementé en Python el iCPD para una transición de DTMC (\texttt{src/icpd\_repro.py} en \url{https://github.com/amc42357/interval-change-point-critical-analysis}), siguiendo las Ecs.~3, 9, 10, 11--17, y simulé los escenarios A, B, C y H y el escenario sin cambio. Además de MCMC calculé la posterior exacta.
+No instalé PRISM ni Storm ni ejecuté el código de los autores (la razón y cómo verifiqué la reimplementación están en el anexo). Reimplementé en Python el iCPD para una transición de DTMC (\texttt{src/icpd\_repro.py}\footnote{Código: \url{https://github.com/amc42357/interval-change-point-critical-analysis}.}), siguiendo las Ecs.~3, 9, 10, 11--17, y simulé los escenarios A, B, C y H y el escenario sin cambio. Además de MCMC calculé la posterior exacta.
 
 \begin{nota}{}{Supuestos míos (el artículo no los precisa)}
 \begin{enumerate}[itemsep=1pt]
