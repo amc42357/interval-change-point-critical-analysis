@@ -31,7 +31,7 @@ permite comprobar cada afirmación con cifras propias.
 
 1. Ficha bibliográfica e introducción.
 2. Explicación del artículo: problema, método y resultados según los autores.
-3. Relación con el programa: tabla de 7 subtemas de las unidades 1 a 5, con la ecuación o sección donde aparece cada uno.
+3. Relación con el programa: tabla de 7 subtemas numerados del temario (unidades 1 a 5), con la ecuación o sección donde aparece cada uno.
 4. Análisis matemático: la Ec. 3 (cotas de la media posterior con priors por intervalos), sus símbolos y
    supuestos, y un ejemplo numérico propio.
 5. Utilidad y discusión crítica: limitaciones, los dos puntos ciegos medidos con datos e intento de reproducción.
@@ -100,12 +100,12 @@ la máquina; el repositorio conserva los medidos para el reporte. El reporte se 
 
 - La reimplementación reproduce los disparos publicados de los escenarios A, B y H: caen dentro del rango
   del 5 al 95 % de 200 réplicas. Su Metropolis-Hastings coincide con la posterior exacta del punto de
-  cambio (distancia de variación total de 0.046 en A).
+  cambio cuando la cadena mezcla bien (desviación de la propuesta 32: las 100 cadenas coinciden).
 - El núcleo bayesiano del artículo (priors por intervalos, Ecs. 3 y 9) se sostiene y tiene forma cerrada.
 - La parte del punto de cambio se apoya en atajos que se pueden sustituir. La posterior exacta del punto de
   cambio cuesta $O(w)$, unas 70 veces menos que el MCMC.
 - El disparo no está calibrado: según desde dónde se vigile, las falsas alarmas sin cambio van de 47 a 1 en
-  200 corridas, y el escenario C se detecta en 7 de 200.
+  200 corridas, y en el escenario C acierta en 1 de 200 (otros 6 disparos son falsas alarmas).
 
 ## Cómo citar
 

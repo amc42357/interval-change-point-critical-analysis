@@ -123,6 +123,7 @@
 {\color{acento}\rule{\textwidth}{0.4pt}\par\vspace{2.5pt}\rule{\textwidth}{1.2pt}\par}
 \vspace{0.7cm}
 {\normalsize Sobre el artículo de X.~Zhao, R.~Calinescu, S.~Gerasimou, V.~Robu y D.~Flynn\\[2pt]
+\textit{Interval change-point detection for runtime probabilistic model checking}\\[2pt]
 \textit{Proceedings of the 35th IEEE/ACM International Conference on Automated Software Engineering} (2020)\par}
 \vfill
 \begin{tabular*}{0.8\textwidth}{@{\extracolsep{\fill}}cc@{}}
@@ -146,7 +147,7 @@
 
 \smallskip\noindent\textit{Método.} Volví a implementar el método desde las ecuaciones del artículo, sin usar el código de los autores; simulé los escenarios A, B, C, H y el escenario sin cambio, con 200 repeticiones, y calculé la posterior exacta del punto de cambio para comparar contra Metropolis-Hastings.
 
-\smallskip\noindent\textit{Hallazgos.} Los disparos publicados caen dentro de mi rango del 5 al 95\,\% en A, B y H, y las medianas de $\hat{x}$ quedan a menos de 2 observaciones del cambio real. El escalón pequeño C se detecta en 7 de 200 repeticiones. Las falsas alarmas dependen de desde dónde se vigila: 47, 14, 2 y 1 de 200 desde las observaciones 50, 100, 200 y 300. Las priors nuevas salen mucho más estrechas que las publicadas.
+\smallskip\noindent\textit{Hallazgos.} Los disparos publicados caen dentro de mi rango del 5 al 95\,\% en A, B y H, y las medianas de $\hat{x}$ quedan a menos de 2 observaciones del cambio real. En el escalón pequeño C el disparo acierta en 1 de 200 repeticiones (otros 6 disparos son falsas alarmas anteriores al cambio). Las falsas alarmas dependen de desde dónde se vigila: 47, 14, 2 y 1 de 200 desde las observaciones 50, 100, 200 y 300. Las priors nuevas salen mucho más estrechas que las publicadas, también con una cadena bien mezclada y en 100 semillas.
 
 \smallskip\noindent\textit{Veredicto.} La parte de priors por intervalos es sólida y tiene forma cerrada. La del punto de cambio funciona en los escenarios elegidos, pero se apoya en atajos (estimadores de máxima verosimilitud, MCMC sin diagnósticos, rango mínimo-máximo de las muestras) que no se justifican cuando la posterior exacta cuesta $O(w)$. El disparo detecta conflicto prior-datos, no cambio, y su tasa de falsas alarmas no está calibrada.
 
@@ -254,7 +255,7 @@ I & sin cambio & --- & --- & sin disparo \\
 
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
 \item \textbf{Escenario A.} Reportan una tasa de aceptación de 1733 de 5000 propuestas, 445\,ms de cómputo y nuevas priors $[n_0]=[165,322]$ y $[p_0]=[0.508,0.740]$.
-\item \textbf{Escenario B.} El disparo llega en la observación 976, unas 476 después del cambio, y aun así $\hat{x}=492$ lo ubica bien. La propia tabla muestra que el mecanismo localiza el cambio con precisión pero lo ve tarde; retomo esta latencia en la tarjeta~7.
+\item \textbf{Escenario B.} El disparo llega en la observación 976, unas 476 después del cambio, y aun así $\hat{x}=492$ lo ubica bien. Analizo esta latencia en la limitación~7.
 \item \textbf{RQ2.} Una ventana deslizante de 500 observaciones sí detecta el escalón pequeño C (en la observación 924) y priors más estrechas detectan el primer cambio de E; combinar ambas cosas en el escenario sin cambio produce cuatro falsas alarmas.
 \item \textbf{RQ3.} El tiempo crece linealmente con el número de iteraciones de MCMC y sólo pasa de un segundo por encima de unas 13\,000; con 2000 iteraciones el error relativo de $\hat{x}$ ya es menor que 0.02.
 \item \textbf{RQ4.} Usan la CTMC de un vehículo submarino autónomo verificada con PRISM-PSY (Češka et al., 2016): un sensor baja de 6 a 2\,Hz en el segundo 300, el análisis se dispara en el 358 y estima el cambio en el 299, y con eso el verificador detecta a tiempo que el requisito de fiabilidad R1 deja de cumplirse.
@@ -268,15 +269,15 @@ I & sin cambio & --- & --- & sin disparo \\
 \small
 \begin{tabularx}{\textwidth}{@{}lcX@{}}
 \toprule
-\textbf{Subtema} & \textbf{Unidad} & \textbf{Cómo lo usa el artículo} \\
+\textbf{Subtema del programa} & \textbf{Unidad} & \textbf{Cómo lo usa el artículo} \\
 \midrule
-Teorema de Bayes y verosimilitud & \unidad{U1} & Verosimilitud binomial de las transiciones observadas, $p^{n_{ij}}(1-p)^{n_i-n_{ij}}$ (Ec.~1) \\
-Cadenas de Markov (DTMC, CTMC) & \unidad{U2} & Modelo del sistema; las incertidumbres se representan como cadenas de Markov por intervalos (iDTMC, iCTMC) \\
-Estimación por máxima verosimilitud & \unidad{U2} & $\hat a = N/x$ y $\hat b = M/(w-x)$ sustituyen a los parámetros antes y después del cambio (Ecs.~11--13) \\
-Prior conjugada y priors imprecisos & \unidad{U3} & Beta-binomial y Gamma-Poisson con hiperparámetros por intervalos; cotas de la media posterior (Ec.~3) \\
-Posterior del punto de cambio & \unidad{U3} & Posterior conjunta de $(a,b,x)$ con verosimilitud partida en dos tramos (Ecs.~5--8) \\
-Metropolis-Hastings & \unidad{U4} & Muestreo de la posterior de $x$ y construcción de las nuevas priors con las muestras (Ecs.~14--17) \\
-Verificación en tiempo de ejecución & \unidad{U5} & Re-verificación del modelo del vehículo submarino con PRISM-PSY (RQ4) \\
+1.2 Variables aleatorias discretas (binomial) & \unidad{U1} & Verosimilitud binomial de las transiciones observadas, $p^{n_{ij}}(1-p)^{n_i-n_{ij}}$ (Ec.~1) \\
+2.4 Máxima verosimilitud (MLE) & \unidad{U2} & $\hat a = N/x$ y $\hat b = M/(w-x)$ sustituyen a los parámetros antes y después del cambio (Ecs.~11--13) \\
+2.5 Redes bayesianas y de Markov & \unidad{U2} & El sistema se modela como cadena de Markov; las incertidumbres, como cadenas de Markov por intervalos (iDTMC, iCTMC) \\
+3.1 Teorema de Bayes; 3.4 elección de previas & \unidad{U3} & Previas conjugadas Beta-binomial y Gamma-Poisson con hiperparámetros por intervalos; cotas de la media posterior (Ec.~3) \\
+3.2 Priori, verosimilitud y posteriori & \unidad{U3} & Posterior conjunta de $(a,b,x)$ con la verosimilitud partida en dos tramos (Ecs.~5--8) \\
+4.3 MCMC (Metropolis-Hastings) & \unidad{U4} & Muestreo de la posterior de $x$ y construcción de las nuevas priors con las muestras (Ecs.~14--17) \\
+5.4 Anomalías y decisiones & \unidad{U5} & El disparo señala un cambio anómalo y decide cuándo re-verificar el modelo del vehículo submarino con PRISM-PSY (RQ4) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -484,8 +485,8 @@ p(\text{datos}\mid x)&=\frac{B(\alpha_a+N,\,\beta_a+x-N)}{B(\alpha_a,\beta_a)}\\
 que también cuesta $O(w)$: 0.3\,ms con $w=737$, frente a 0.04\,ms del perfil, por evaluar funciones Beta. En mis datos casi no cambia el resultado. En la ventana de A ambas dan moda 502 e intervalo del 95\,\% $[498,510]$. En 200 réplicas de A el cambio cae dentro de la ventana en 190, y el intervalo cubre $x=500$ en 183 con el perfil y en 183 con la marginal. El argumento es de principio: no había nada que ahorrar.
 \end{limite}
 \begin{limite}{2}{Priors nuevas: estrechas no es lo mismo que rígidas}
-La Ec.~17 toma el mínimo y el máximo de las muestras, así que la anchura de las priors nuevas depende de un par de muestras raras y de la cadena (en 100 semillas, $\lo{n}_0$ va de 208 a 482). Esa anchura decide lo que pasa después, y fallan los dos extremos. Vigilando $b=0.7$ sin segundo cambio, mis priors ($[n_0]=[217,246]$, $[p_0]=[0.678,0.707]$) disparan en las 300 corridas, en la primera observación vigilada: $k/n$ sale de una banda de 0.03 por puro ruido. Las publicadas ($[165,322]$, $[0.508,0.740]$) disparan en el 5\,\%, pero no ven una caída $0.7\to0.5$ en 700 observaciones (0 de 300) y tardan una mediana de 280 en ver una caída a 0.3. La prior estrecha da hipersensibilidad, no rigidez; la rigidez viene de la banda ancha unida al acumulado $k/n$. De ahí una tensión interna: el paso que resuelve el primer cambio deja mal preparada la vigilancia del segundo, que el método confunde con ruido si la banda es estrecha o ve tarde, o nunca, si es ancha.
-\alternativa Fijar la anchura por la tasa de falsas alarmas que se acepta, no por los extremos de una cadena, y construirla con la incertidumbre propagada (tarjeta~3).
+La Ec.~17 toma el mínimo y el máximo de las muestras, así que la anchura de las priors nuevas depende de un par de muestras raras y de la cadena (en 100 semillas, $\lo{n}_0$ va de 208 a 482). Esa anchura decide lo que pasa después, y fallan los dos extremos. Vigilando $b=0.7$ sin segundo cambio, mis priors ($[n_0]=[217,246]$, $[p_0]=[0.678,0.707]$) disparan en las 300 corridas, en la primera observación vigilada (en este experimento se vigila desde la observación 20, para medir la reacción inmediata): $k/n$ sale de una banda de 0.03 por puro ruido. Las publicadas ($[165,322]$, $[0.508,0.740]$) disparan en el 5\,\%, pero no ven una caída $0.7\to0.5$ en 700 observaciones (0 de 300) y tardan una mediana de 280 en ver una caída a 0.3. La prior estrecha da hipersensibilidad, no rigidez; la rigidez viene de la banda ancha unida al acumulado $k/n$. De ahí una tensión interna: el paso que resuelve el primer cambio deja mal preparada la vigilancia del segundo, que el método confunde con ruido si la banda es estrecha o ve tarde, o nunca, si es ancha.
+\alternativa Fijar la anchura por la tasa de falsas alarmas que se acepta, no por los extremos de una cadena, y construirla con la incertidumbre propagada (limitación~3).
 \end{limite}
 \begin{limite}{3}{La incertidumbre de $\hat{x}$ no pasa a las priors}
 Las priors nuevas se calculan con los datos posteriores a un $\hat{x}$ fijo, como si el cambio se conociera. Si $\hat{x}$ cae unas observaciones antes o después, se mezclan datos de los dos regímenes, y la incertidumbre binomial de $b$ también se descarta.
@@ -508,15 +509,15 @@ El punto de cambio es un entero entre 1 y $w-1$, y su posterior se evalúa compl
 \alternativa En este problema la vía exacta es estrictamente superior: más barata, sin error de Monte Carlo y sin parámetros de ajuste.
 \end{limite}
 \begin{limite}{6}{Sin diagnósticos de convergencia}
-El único control que reportan es la tasa de aceptación, entre 0.20 y 0.24, que no dice si la cadena llegó al modo. En mi reproducción la posterior de A tiene varios picos (\cref{fig:posterior}) y, con mi propuesta por defecto (desviación 8, 500 de calentamiento), 17 de 100 cadenas terminan con $\hat{x}$ a más de 10 observaciones de la media exacta.
-\alternativa Varias cadenas, $\hat R$ y tamaño efectivo de muestra (Gelman et al., 2013, cap.~11), o simplemente el cálculo exacto de la tarjeta~5.
+Para la Tabla~1 sólo reportan la proporción de propuestas aceptadas (en A, 1733 de 5000, es decir 0.35), y en el experimento de costos (RQ3) ajustan la propuesta para una aceptación de 0.20--0.24. Ninguna de las dos cifras dice si la cadena llegó al modo. En mi reproducción la posterior de A tiene varios picos (\cref{fig:posterior}) y, con mi propuesta por defecto (desviación 8, 500 de calentamiento), 17 de 100 cadenas terminan con $\hat{x}$ a más de 10 observaciones de la media exacta.
+\alternativa Varias cadenas, $\hat R$ y tamaño efectivo de muestra (Gelman et al., 2013, cap.~11), o simplemente el cálculo exacto de la limitación~5.
 \end{limite}
 \end{tcbraster}
 
 \subsubsection*{Problemas del modelo}
 \begin{tcbraster}[raster columns=1,raster row skip=10pt]
 \begin{limite}{7}{El disparo mide conflicto, no cambio}
-El ancho crece cuando la proporción acumulada sale de la banda de la prior, no cuando cambia el parámetro. Un cambio que deja $k/n$ dentro de la banda nunca dispara: en C ($0.3\to0.4$ con $[p_0]=[0.2,0.4]$) el término de conflicto es nulo. Los autores lo reconocen (§4.3: $n_{ij}/n_i$ se acerca asintóticamente a 0.4 sin superarlo); lo que añado es medir su alcance y compararlo con un detector clásico. Como $k/n$ es acumulada, el retraso crece con la historia previa. Además, el disparo no controla el error tipo~I: su tasa de falsas alarmas depende de la prior y de la observación desde la que se vigila. Sin cambio, en 200 corridas dispara 47 veces vigilando desde la 50, 14 desde la 100, 2 desde la 200 y 1 desde la 300, y con priors estrechas dispara siempre (tarjeta~2). Los autores sostienen que sus cuatro falsas alarmas de RQ2 tuvieron un efecto menor, porque el intervalo casi siempre contuvo el valor real. Aun así, una falsa alarma no es inocua: basta una racha atípica para lanzar el análisis, que estima un $\hat{x}$ inexistente y rehace las priors con datos de un solo régimen, de modo que la verificación siguiente descansa sobre un cambio que no ocurrió. El caso C tampoco es menor: si la transición representa un fallo, pasar de 0.3 a 0.4 puede separar cumplir de violar un acuerdo de nivel de servicio, así que es una limitación funcional y no sólo estadística. El remedio que proponen los autores, priors o ventanas más estrechas, recupera la detección a cambio de falsas alarmas, y el artículo no resuelve ese compromiso.
+El ancho crece cuando la proporción acumulada sale de la banda de la prior, no cuando cambia el parámetro. Un cambio que deja $k/n$ dentro de la banda nunca dispara: en C ($0.3\to0.4$ con $[p_0]=[0.2,0.4]$) el término de conflicto es nulo. Los autores lo reconocen (§4.3: $n_{ij}/n_i$ se acerca asintóticamente a 0.4 sin superarlo); lo que añado es medir su alcance y compararlo con un detector clásico. Como $k/n$ es acumulada, el retraso crece con la historia previa. Además, el disparo no controla el error tipo~I: su tasa de falsas alarmas depende de la prior y de la observación desde la que se vigila. Sin cambio, en 200 corridas dispara 47 veces vigilando desde la 50, 14 desde la 100, 2 desde la 200 y 1 desde la 300, y con priors estrechas dispara siempre (limitación~2). Los autores sostienen que sus cuatro falsas alarmas de RQ2 tuvieron un efecto menor, porque el intervalo casi siempre contuvo el valor real. Aun así, una falsa alarma no es inocua: basta una racha atípica para lanzar el análisis, que estima un $\hat{x}$ inexistente y rehace las priors con datos de un solo régimen, de modo que la verificación siguiente descansa sobre un cambio que no ocurrió. El caso C tampoco es menor: si la transición representa un fallo, pasar de 0.3 a 0.4 puede separar cumplir de violar un acuerdo de nivel de servicio, así que es una limitación funcional y no sólo estadística. El remedio que proponen los autores, priors o ventanas más estrechas, recupera la detección a cambio de falsas alarmas, y el artículo no resuelve ese compromiso.
 \alternativa Elegir la configuración del disparo (tamaño de ventana y anchura de la prior) por una tasa de falsas alarmas objetivo y reportar el retraso medio, como se hace con CUSUM o la razón de verosimilitud generalizada (\cref{fig:puntociego}). La ventana deslizante ya la ofrecen los autores (§3.1 y RQ2); lo que falta es el criterio para fijarla.
 \end{limite}
 \begin{limite}{8}{Un solo cambio por análisis}
@@ -536,9 +537,9 @@ Los autores descartan comparar con métodos clásicos de punto de cambio porque 
 
 \subsection{Los dos puntos ciegos, con datos}\label{sec:puntosciegos}
 
-Las tarjetas 7 y 3 se pueden medir con la misma reimplementación (\texttt{src/blind\_spots.py}). Para cada punto ciego muestro el fallo y una alternativa calibrada con el mismo presupuesto de falsas alarmas que tiene el iCPD.
+Las limitaciones 7 y 3 se pueden medir con la misma reimplementación (\texttt{src/blind\_spots.py}). Para cada punto ciego muestro el fallo y una alternativa calibrada con el mismo presupuesto de falsas alarmas que tiene el iCPD.
 
-\paragraph{Tarjeta 7: un detector que mide cambio.} La alternativa es un CUSUM de Bernoulli,
+\paragraph{Limitación 7: un detector que mide cambio.} La alternativa es un CUSUM de Bernoulli,
 \begin{equation*}
 S_t=\max\bigl(0,\;S_{t-1}+\ell_t\bigr),\qquad
 \ell_t=\begin{cases}\log(p_1/p_0) & \text{si hay éxito},\\ \log\bigl((1-p_1)/(1-p_0)\bigr) & \text{si no},\end{cases}
@@ -548,11 +549,11 @@ que alarma cuando $S_t>h$. Fijé $h$ con las 200 corridas sin cambio para que di
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../figures/fig_punto_ciego.pdf}
-\caption{Punto ciego de la tarjeta 7. (a) En una corrida de C, $k/n$ no sale de la banda $[0.2,0.4]$ y el conflicto es nulo. (b) El CUSUM de la misma serie cruza $h$ en la observación 592. (c) Retraso mediano (barras: percentiles 5--95) según cuánta historia hay antes de un salto $0.3\to0.7$. (d) Detecciones reales y falsas en 200 corridas de C con el mismo presupuesto de falsas alarmas.}
+\caption{Punto ciego de la limitación 7. (a) En una corrida de C, $k/n$ no sale de la banda $[0.2,0.4]$ y el conflicto es nulo. (b) El CUSUM de la misma serie cruza $h$ en la observación 592. (c) Retraso mediano (barras: percentiles 5--95) según cuánta historia hay antes de un salto $0.3\to0.7$. (d) Detecciones reales y falsas en 200 corridas de C con el mismo presupuesto de falsas alarmas.}
 \label{fig:puntociego}
 \end{figure}
 
-\paragraph{Tarjeta 3: priors que cargan la incertidumbre.} En lugar de fijar $\hat{x}$, sorteo $x$ de su posterior exacta y, dado $x$, la probabilidad posterior al cambio de
+\paragraph{Limitación 3: priors que cargan la incertidumbre.} En lugar de fijar $\hat{x}$, sorteo $x$ de su posterior exacta y, dado $x$, la probabilidad posterior al cambio de
 \begin{equation*}
 b\mid x\sim\operatorname{Beta}\bigl(1+M_x,\;1+(w-x)-M_x\bigr),
 \end{equation*}
@@ -561,7 +562,7 @@ donde $M_x$ es el número de éxitos después de $x$. La prior nueva para $p_0$ 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../figures/fig_priors_incertidumbre.pdf}
-\caption{Punto ciego de la tarjeta 3. (a) Muestras de $b$ con $x$ sorteado de su posterior, densidad con $\hat{x}=504$ fijo (línea discontinua) y los tres intervalos para la prior nueva. (b) Cobertura del $b$ real en 200 corridas y ancho mediano de cada intervalo.}
+\caption{Punto ciego de la limitación 3. (a) Muestras de $b$ con $x$ sorteado de su posterior, densidad con $\hat{x}=504$ fijo (línea discontinua) y los tres intervalos para la prior nueva. (b) Cobertura del $b$ real en 200 corridas y ancho mediano de cada intervalo.}
 \label{fig:priorsinc}
 \end{figure}
 
@@ -610,15 +611,15 @@ No instalé PRISM ni Storm ni ejecuté el código de los autores (la razón y c�
 \midrule
 A & 690 & 504 & 737 & 667 [601, 737] & 499.7 & Sí \\
 B & 976 & 492 & 1061 & 983 [771, 1313] & 500.6 & Sí \\
-C & --- & --- & --- & detectado en 7/200 & --- & --- \\
+C & --- & --- & --- & 1/200 (+6 falsas alarmas) & --- & --- \\
 H & 131 & 93 & 154 & 137 [107, 164] & 98.7 & Sí \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Lo que coincide.} Los disparos publicados caen dentro de mi rango del 5 al 95\,\% en A, B y H, y las medianas de $\hat{x}$ quedan a menos de 2 observaciones del cambio real (\cref{tab:repro,fig:replicas}). El escalón pequeño C casi nunca se detecta, igual que en el artículo, y la razón es estructural: con $0.4$ en el borde de la prior, la proporción acumulada no sale de la banda y no hay conflicto que medir. De mis 7 detecciones, 6 ocurrieron entre las observaciones 100 y 106, antes del cambio, y son falsas alarmas. En la corrida del escenario A, MCMC da $\hat{x}=504.0$, el mismo valor que la posterior exacta, con aceptación de 0.33 y una distancia de variación total de 0.046 entre las muestras y la posterior exacta (\cref{fig:posterior}).
+\paragraph{Lo que coincide.} Los disparos publicados caen dentro de mi rango del 5 al 95\,\% en A, B y H, y las medianas de $\hat{x}$ quedan a menos de 2 observaciones del cambio real (\cref{tab:repro,fig:replicas}). El escalón pequeño C casi nunca se detecta, igual que en el artículo, y la razón es estructural: con $0.4$ en el borde de la prior, la proporción acumulada no sale de la banda y no hay conflicto que medir. De mis 7 disparos, 6 ocurrieron entre las observaciones 100 y 106, antes del cambio, y son falsas alarmas. En la corrida del escenario A, MCMC da $\hat{x}=504.0$, el mismo valor que la posterior exacta, con aceptación de 0.33 y una distancia de variación total de 0.046 entre las muestras y la posterior exacta (\cref{fig:posterior}).
 
-\paragraph{Lo que no coincide o no esperaba.} Mis priors nuevas para A, $[n_0]=[217,246]$ y $[p_0]=[0.678,0.707]$, son mucho más estrechas que las publicadas ($[165,322]$ y $[0.508,0.740]$). Esto refuerza la crítica a la Ec.~17, porque el resultado depende de detalles del muestreo que el artículo no reporta, y con una prior tan estrecha el disparo salta en cuanto se vuelve a vigilar (tarjetas~2 y~3). Una explicación probable \emph{(inferida)}: en su Fig.~4A el mínimo de las muestras de $x$ es 368, lejos de la moda, lo que sugiere que conservan las muestras iniciales de la cadena, mientras que yo descarto 500 de calentamiento; además ajustan la propuesta para una aceptación de 0.20--0.24 y la mía da 0.33.
+\paragraph{Lo que no coincide o no esperaba.} Mis priors nuevas para A, $[n_0]=[217,246]$ y $[p_0]=[0.678,0.707]$, son mucho más estrechas que las publicadas ($[165,322]$ y $[0.508,0.740]$). No es efecto de una semilla: con una propuesta de desviación 32, que mezcla bien, en 100 semillas $\lo{n}_0$ queda entre 212 y 225 y $\hi{n}_0$ entre 242 y 252. Con la de desviación 8 los extremos varían mucho (208--482 y 243--725), y eso confirma la crítica a la Ec.~17: el resultado depende de detalles del muestreo que el artículo no reporta. Con una prior tan estrecha, además, el disparo salta en cuanto se vuelve a vigilar (limitaciones~2 y~3). Una explicación probable \emph{(inferida)}: en su Fig.~4A el mínimo de las muestras de $x$ es 368, lejos de la moda, lo que sugiere que conservan las muestras iniciales de la cadena, mientras que yo descarto 500 de calentamiento. La tasa de aceptación no explica la diferencia, porque la suya en A (0.35) y la mía (0.33) son casi iguales.
 
 \medskip
 \noindent\begin{minipage}[c]{0.50\textwidth}
@@ -636,9 +637,9 @@ La regla de disparo, además, es muy sensible a cuándo se empieza a vigilar. En
 
 El artículo combina bien dos ideas bayesianas: usar priors imprecisas para medir el conflicto entre lo que se creía y lo que se observa, y usar esa medida como disparo barato de un análisis más caro.
 
-Aprendí a leer la Ec.~3 como un promedio ponderado optimizado sobre un rectángulo de priors, y entendí por qué el ancho del intervalo sirve como alarma: una prior única nunca dice que se equivocó.
+Aprendí a leer la Ec.~3 como un promedio ponderado optimizado sobre un rectángulo de priors, y entendí por qué el ancho del intervalo sirve como alarma: una prior única nunca dice que se equivocó. Me queda una duda que el texto no resuelve: cuál es exactamente la propuesta de Metropolis-Hastings de los autores, de la que depende la anchura de sus priors nuevas.
 
-\paragraph{Qué refuto, qué no y qué aporto.} Lo que refuto son decisiones de implementación, no la idea. Tres quedan desmentidas con cifras: la necesidad de MCMC, porque la posterior exacta del entero $x$ cuesta $O(w)$ (0.04\,ms frente a 2.6\,ms de mi Metropolis-Hastings, y sin error de Monte Carlo); el atajo de máxima verosimilitud, porque la integral Beta-Beta tiene forma cerrada al mismo orden de costo; y la calibración del disparo, porque C se detecta en 7 de 200 corridas y las falsas alarmas van de 47 a 1 según desde dónde se vigile. No refuto el núcleo IPSP (Ecs.~3 y~9), el uso del ancho como señal de conflicto, la arquitectura de cuatro pasos ni el valor de unir verificación en tiempo de ejecución, puntos de cambio y priors imprecisas. Lo que aporto es una reproducción desde cero, sin el código de los autores, que coincide en A, B y H; un procedimiento exacto y más barato; la tensión interna de las priors nuevas; y el traslado de la idea a mi tesis. Dicho en una frase, el artículo no está mal: su núcleo es sólido, y lo que cuestiono son atajos que se pueden sustituir sin tocarlo.
+\paragraph{Qué refuto, qué no y qué aporto.} Lo que refuto son decisiones de implementación, no la idea. Tres quedan desmentidas con cifras: la necesidad de MCMC, porque la posterior exacta del entero $x$ cuesta $O(w)$ (0.04\,ms frente a 2.6\,ms de mi Metropolis-Hastings, y sin error de Monte Carlo); el atajo de máxima verosimilitud, porque la integral Beta-Beta tiene forma cerrada al mismo orden de costo; y la calibración del disparo, porque en C acierta en 1 de 200 corridas y las falsas alarmas van de 47 a 1 según desde dónde se vigile. No refuto el núcleo IPSP (Ecs.~3 y~9), el uso del ancho como señal de conflicto, la arquitectura de cuatro pasos ni el valor de unir verificación en tiempo de ejecución, puntos de cambio y priors imprecisas. Lo que aporto es una reproducción desde cero, sin el código de los autores, que coincide en A, B y H; un procedimiento exacto y más barato; la tensión interna de las priors nuevas; y el traslado de la idea a mi tesis. Dicho en una frase, el artículo no está mal: su núcleo es sólido, y lo que cuestiono son atajos que se pueden sustituir sin tocarlo.
 
 \begin{tcbraster}[raster columns=1,raster row skip=10pt]
 \begin{cuadrante}{acento}{Se sostiene}
@@ -739,8 +740,8 @@ Los autores publican su código (\href{https://github.com/x-y-zhao/iCPD}{github.
 
 \subsection*{Dificultades del experimento}
 \begin{itemize}[itemsep=3pt]
-\item \textbf{Cuándo empezar a vigilar.} El artículo no lo dice. Mi primera regla disparaba en cuanto la proporción salía del intervalo previo, desde la observación 20, y disparaba en la 20 en todos los escenarios: en 200 repeticiones sin cambio dio 113 falsas alarmas. La cambié por «el ancho de la Ec.~9 crece», vigilando desde la observación 100, y bajaron a 14. El número depende mucho de esa elección: 47 desde la 50, 2 desde la 200 y 1 desde la 300.
-\item \textbf{Ajustar Metropolis-Hastings.} Tampoco se especifica la propuesta. Con un paseo aleatorio de desviación 60 la aceptación quedó cerca de 0.05 y las muestras se alejaban de la posterior exacta (distancia de variación total 0.21). Con desviación 8 la aceptación subió a 0.26--0.45 y la distancia bajó a 0.046.
+\item \textbf{Cuándo empezar a vigilar.} El artículo no lo dice. Mi primera regla disparaba en cuanto la proporción salía del intervalo previo, desde la observación 20, y disparaba en la 20 en todos los escenarios: en 200 repeticiones sin cambio dio 113 falsas alarmas (exploración inicial; esa regla no quedó en el código). La cambié por «el ancho de la Ec.~9 crece», vigilando desde la observación 100, y bajaron a 14. El número depende mucho de esa elección: 47 desde la 50, 2 desde la 200 y 1 desde la 300.
+\item \textbf{Ajustar Metropolis-Hastings.} Tampoco se especifica la propuesta. En la exploración inicial, un paseo aleatorio de desviación 60 dejó la aceptación cerca de 0.05 y las muestras lejos de la posterior exacta (distancia de variación total 0.21). Con desviación 8 la aceptación sube a 0.26--0.45 según el escenario y, en la corrida de referencia de A, la distancia baja a 0.046; con desviación 32 las 100 cadenas coinciden con la media exacta.
 \item \textbf{Saber si la cadena convergió.} En el escenario A la posterior tiene varios picos cercanos (alrededor de 499, 502, 506 y 508), y la moda (502) no coincide con la media (504). Sin una referencia no habría podido distinguir un buen muestreo de uno atascado en un pico; por eso calculé también la posterior exacta y comparé contra ella.
 \item \textbf{Comparar una corrida contra otra.} Mi primera corrida del escenario A disparó en 737 y la de los autores en 690. Para saber si la diferencia era un error mío o simple variabilidad hice 200 repeticiones: el 690 publicado queda dentro de mi rango del 5 al 95\,\%, igual que en B y H.
 \item \textbf{Contar bien las detecciones.} En el escenario C hubo 7 disparos en 200 repeticiones, pero 6 ocurrieron entre las observaciones 100 y 106, antes del cambio real en la 500, y el otro llegó hasta la 1477. Tuve que revisar la posición de cada disparo para no contar las falsas alarmas como aciertos.
@@ -767,7 +768,7 @@ LuaLaTeX & Composición del reporte; referencias en APA 7 escritas a mano, sin g
 \section*{Anexo. Bitácora del desarrollo del problema}
 \addcontentsline{toc}{section}{Anexo. Bitácora del desarrollo del problema}
 
-Registro de las actividades, en orden, desde el encargo hasta la versión entregada. Las dificultades del experimento y cómo se resolvieron están en el anexo anterior; las cifras salen de \texttt{src/} y \texttt{results/} y se pueden regenerar.
+Registro de las actividades, en orden, desde el encargo hasta la versión entregada. Las dificultades del experimento y cómo se resolvieron están en el anexo anterior; las cifras salen de \texttt{src/} y \texttt{results/} y se pueden regenerar, salvo las de la exploración inicial del 15 de noviembre, marcadas como tales.
 
 \begingroup\small
 \noindent\begin{tabularx}{\textwidth}{@{}p{2.1cm}X@{}}
@@ -778,8 +779,8 @@ Registro de las actividades, en orden, desde el encargo hasta la versión entreg
 14--15 nov & Búsqueda con las seis cadenas del anexo anterior; ocho candidatos, con DOI y sede comprobados. \\
 15 nov & Elegí Zhao et al.\ (2020) porque cubre las cinco unidades e incluye MCMC. Obtuve la versión aceptada en White Rose, la leí completa y extraje las Ecs.~1--17 y la configuración de los escenarios. \\
 15 nov & Reimplementé el método en Python para los escenarios A, B, C, H y sin cambio. Lo verifiqué contra los dos casos del ejemplo numérico calculados a mano y contra la posterior exacta del punto de cambio. \\
-15 nov & Ajusté Metropolis-Hastings: con paso 60 la aceptación era de 0.05 y la distancia a la posterior exacta de 0.21; con paso 8, aceptación de 0.26--0.45 y distancia de 0.046. \\
-15 nov & Fijé cuándo empezar a vigilar, que el artículo no especifica: desde $n=20$ el disparo saltaba siempre (113 falsas alarmas en 200 corridas sin cambio); desde $n=100$ bajaron a 14. Primer borrador del reporte con las figuras. \\
+15 nov & Ajusté Metropolis-Hastings (exploración inicial): con paso 60 la aceptación era de 0.05 y la distancia a la posterior exacta de 0.21; con paso 8, aceptación de 0.26--0.45 según el escenario y distancia de 0.046 en la corrida de referencia. \\
+15 nov & Fijé cuándo empezar a vigilar, que el artículo no especifica: desde $n=20$ el disparo saltaba siempre (113 falsas alarmas en 200 corridas sin cambio, en la exploración inicial); desde $n=100$ bajaron a 14. Primer borrador del reporte con las figuras. \\
 16 nov & Medí la latencia del disparo en B (476 observaciones después del cambio), la tensión de las priors nuevas ante un segundo cambio y el costo de una falsa alarma. Comparé con un CUSUM calibrado a las mismas 14 falsas alarmas. Redacté las conclusiones: qué refuto, qué no y qué aporto. \\
 24 nov & Portada, referencias de los artículos descartados y justificación de la reimplementación. Primera versión de las diapositivas (11) y reporte de 21 páginas. \\
 27 nov & Diapositivas: ecuaciones compuestas en \LaTeX, paleta compartida con las figuras y versión final de 18 diapositivas. \\

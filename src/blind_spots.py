@@ -1,4 +1,4 @@
-"""Blind spots of iCPD and the alternatives proposed in the report (cards 7 and 8).
+"""Blind spots of iCPD and the alternatives proposed in the report (limitations 7 and 3).
 
 1. The trigger measures prior-data conflict, not change: scenario C never leaves
    the prior band, and the cumulative k/n reacts later the longer the system ran
