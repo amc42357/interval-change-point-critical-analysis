@@ -1,0 +1,791 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[top=3cm,bottom=3cm,left=2.8cm,right=2.8cm,headheight=14pt,headsep=0.9cm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Libertinus Serif}
+\setsansfont{Libertinus Sans}
+\setmathfont{Libertinus Math}
+\linespread{1.06}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage[spanish,nameinlink,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------- Colores
+% Paleta sobria: azul marino para estructura y enlaces, ladrillo sólo donde
+% el color carga significado (conflicto prior-datos en las figuras).
+\definecolor{acento}{HTML}{1F3A5F}
+\definecolor{naranja}{HTML}{B0501A}
+\definecolor{fondo}{HTML}{F6F6F3}
+\definecolor{fondonar}{HTML}{F8F1EC}
+\definecolor{tinta2}{HTML}{555555}
+\definecolor{regla}{HTML}{8A8A8A}
+
+\hypersetup{colorlinks=true,linkcolor=acento,urlcolor=acento,citecolor=acento,
+  pdftitle={Análisis crítico: Zhao et al. (2020)},pdfauthor={Armando Morales Carmona}}
+\crefname{figure}{figura}{figuras}
+\Crefname{figure}{Figura}{Figuras}
+\crefname{table}{tabla}{tablas}
+\Crefname{table}{Tabla}{Tablas}
+
+% ---------------------------------------------------------------- Títulos y página
+\titleformat{\section}{\large\scshape\lsstyle}{\thesection.}{0.7em}{}
+  [\vspace{2pt}{\color{regla}\titlerule[0.4pt]}]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{3.2ex plus 1ex minus .2ex}{1.6ex}
+\titlespacing*{\subsection}{0pt}{2.4ex plus 1ex minus .2ex}{1ex}
+\titlespacing*{\subsubsection}{0pt}{2ex plus .8ex minus .2ex}{0.8ex}
+\titleformat{\paragraph}[runin]{\normalsize\itshape}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{1.4ex plus .5ex}{0.6em}
+\setlist{nosep,leftmargin=1.6em}
+\captionsetup{font=small,labelfont=sc,labelsep=period,justification=justified,
+  singlelinecheck=true,margin=0.5em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape Análisis crítico de Zhao et al.\ (2020)}
+\fancyhead[R]{\footnotesize\scshape DI103 · Modelos probabilísticos y estadística bayesiana}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{{\color{regla}\hrule width\headwidth height\headrulewidth}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\footnotesize\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------- Entornos
+% Recuadro de ejemplo: reglas superior e inferior, título en versalitas.
+\newtcolorbox{recuadro}[1]{enhanced,breakable,sharp corners,colback=white,colframe=acento,
+  boxrule=0pt,toprule=0.6pt,bottomrule=0.6pt,left=4pt,right=4pt,top=4pt,bottom=4pt,
+  title={#1},fonttitle=\scshape\small,coltitle=acento,colbacktitle=white,
+  titlerule=0.3pt,titlerule style={regla},toptitle=2pt,bottomtitle=1pt}
+% Énfasis de una idea: filete izquierdo fino.
+\newtcolorbox{ideaclave}{enhanced,breakable,sharp corners,colback=white,colframe=acento,
+  boxrule=0pt,leftrule=0.8pt,left=10pt,right=0pt,top=2pt,bottom=2pt,
+  before upper={\textsc{Idea clave.}\ }}
+% Nota metodológica (el primer argumento se conserva por compatibilidad y no se imprime).
+\newtcolorbox{nota}[2]{enhanced,breakable,sharp corners,colback=white,colframe=regla,
+  boxrule=0pt,leftrule=0.8pt,left=10pt,right=0pt,top=2pt,bottom=2pt,
+  before upper={\textsc{#2.}\par\smallskip}}
+% Limitación numerada, al estilo de un enunciado.
+\newtcolorbox{limite}[2]{enhanced,breakable,sharp corners,colback=white,colframe=acento,
+  boxrule=0pt,leftrule=0.8pt,left=10pt,right=0pt,top=2pt,bottom=3pt,
+  before upper={{\scshape Limitación #1.}\ \textit{#2.}\par\smallskip}}
+% Bloques de conclusión: filete del color con significado y título en versalitas.
+\newtcolorbox{cuadrante}[2]{enhanced,breakable,sharp corners,colback=white,colframe=#1,
+  boxrule=0pt,leftrule=0.8pt,left=10pt,right=0pt,top=2pt,bottom=3pt,
+  before upper={{\scshape #2.}\par\smallskip}}
+\newcommand{\unidad}[1]{#1}
+\newcommand{\alternativa}{\par\smallskip\noindent\textit{Alternativa.}\ }
+
+\newcommand{\lo}[1]{\underline{#1}}
+\newcommand{\hi}[1]{\overline{#1}}
+\newcommand{\conf}[1]{\textcolor{naranja}{#1}}
+\newcommand{\impr}[1]{\textcolor{acento}{#1}}
+
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{18pt plus 2fil}\setlength{\@fpbot}{0pt plus 1fil}
+\setlength\@fptop{0pt}
+\setlength\@fpsep{1.5\baselineskip}
+\setlength\@fpbot{0pt plus 1fil}
+\makeatother
+\begin{document}
+
+% ---------------------------------------------------------------- Portada
+\begin{titlepage}
+\centering\thispagestyle{empty}
+\vspace*{0.6cm}
+{\scshape\large\lsstyle Colegio Universitario Científico de Datos (COCID)\par}
+\vspace{0.25cm}
+{\scshape Doctorado en Investigación e Inteligencia Artificial\par}
+\vspace{0.25cm}
+{\scshape DI103 · Modelos probabilísticos y estadística bayesiana\par}
+\vspace{3.4cm}
+{\color{acento}\rule{\textwidth}{1.2pt}\par\vspace{2.5pt}\rule{\textwidth}{0.4pt}\par}
+\vspace{0.9cm}
+{\fontsize{24}{30}\selectfont Análisis crítico de un artículo científico\par}
+\vspace{0.7cm}
+{\large\itshape Detección de puntos de cambio por intervalos\\[2pt]para la verificación probabilística en tiempo de ejecución\par}
+\vspace{0.9cm}
+{\color{acento}\rule{\textwidth}{0.4pt}\par\vspace{2.5pt}\rule{\textwidth}{1.2pt}\par}
+\vspace{0.7cm}
+{\normalsize Sobre el artículo de X.~Zhao, R.~Calinescu, S.~Gerasimou, V.~Robu y D.~Flynn\\[2pt]
+\textit{Proceedings of the 35th IEEE/ACM International Conference on Automated Software Engineering} (2020)\par}
+\vfill
+\begin{tabular*}{0.8\textwidth}{@{\extracolsep{\fill}}cc@{}}
+{\footnotesize\scshape\lsstyle Presenta} & {\footnotesize\scshape\lsstyle Docente}\\[3pt]
+{\large Armando Morales Carmona} & {\large Dra.\ Jennyffer Rosales Méndez}
+\end{tabular*}\par
+\vspace{1.2cm}
+{\normalsize Proyecto individual · Entrega: 19 de diciembre de 2026\par}
+\vspace*{0.4cm}
+\end{titlepage}
+
+% ---------------------------------------------------------------- Resumen
+\thispagestyle{plain}
+\begin{center}
+{\scshape\lsstyle Resumen}
+\end{center}
+\vspace{-0.3ex}
+\begin{quote}
+\small
+\noindent\textit{Pregunta.} ¿Cuánto de lo que el método iCPD promete se sostiene en la parte bayesiana, y cuánto descansa en atajos?
+
+\smallskip\noindent\textit{Método.} Volví a implementar el método desde las ecuaciones del artículo, sin usar el código de los autores; simulé los escenarios A, B, C, H y el escenario sin cambio, con 200 repeticiones, y calculé la posterior exacta del punto de cambio para comparar contra Metropolis-Hastings.
+
+\smallskip\noindent\textit{Hallazgos.} Los disparos publicados caen dentro de mi rango del 5 al 95\,\% en A, B y H, y las medianas de $\hat{x}$ quedan a menos de 2 observaciones del cambio real. El escalón pequeño C se detecta en 7 de 200 repeticiones. Las falsas alarmas dependen de desde dónde se vigila: 47, 14, 2 y 1 de 200 desde las observaciones 50, 100, 200 y 300. Las priors nuevas salen mucho más estrechas que las publicadas.
+
+\smallskip\noindent\textit{Veredicto.} La parte de priors por intervalos es sólida y tiene forma cerrada. La del punto de cambio funciona en los escenarios elegidos, pero se apoya en atajos (estimadores de máxima verosimilitud, MCMC sin diagnósticos, rango mínimo-máximo de las muestras) que no se justifican cuando la posterior exacta cuesta $O(w)$. El disparo detecta conflicto prior-datos, no cambio, y su tasa de falsas alarmas no está calibrada.
+
+\medskip\noindent\textit{Palabras clave:} priors imprecisas, detección de puntos de cambio, verificación probabilística en tiempo de ejecución, cadenas de Markov, Metropolis-Hastings.
+\end{quote}
+
+\newpage
+{\small\tableofcontents}
+\newpage
+
+% ---------------------------------------------------------------- 1
+\section{Ficha bibliográfica}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\scshape}p{3.3cm}X@{}}
+\toprule
+autores & Xingyu Zhao, Radu Calinescu, Simos Gerasimou, Valentin Robu, David Flynn \\
+título & \emph{Interval change-point detection for runtime probabilistic model checking} \\
+sede & 35th IEEE/ACM International Conference on Automated Software Engineering (ASE '20), pp.~163--174 \\
+año & 2020 \\
+doi & \href{https://doi.org/10.1145/3324884.3416565}{10.1145/3324884.3416565} \\
+acceso & Versión aceptada en el repositorio White Rose (\href{https://eprints.whiterose.ac.uk/164829/}{eprints.whiterose.ac.uk/164829}) \\
+código & \href{https://github.com/x-y-zhao/iCPD}{github.com/x-y-zhao/iCPD} (publicado por los autores) \\
+nivel de la sede & Congreso CORE A* \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent\textit{Referencia (APA 7).} Zhao, X., Calinescu, R., Gerasimou, S., Robu, V., \& Flynn, D. (2020). Interval change-point detection for runtime probabilistic model checking. En \emph{Proceedings of the 35th IEEE/ACM International Conference on Automated Software Engineering} (pp.~163--174). ACM. \url{https://doi.org/10.1145/3324884.3416565}
+
+% ---------------------------------------------------------------- 2
+\section{Introducción}
+
+Mi tesis trata del refinamiento de arquitecturas de software descritas con el modelo C4, con la condición de que cada paso de refinamiento conserve los atributos de calidad que se fijaron arriba: fiabilidad, desempeño, seguridad. Una forma de comprobar esos atributos es traducir la arquitectura a una cadena de Markov y preguntarle a un verificador probabilístico, como PRISM o Storm, si se cumple una propiedad del tipo «la probabilidad de completar la misión es al menos 0.95». El punto débil es conocido: \textbf{la respuesta del verificador sólo vale si las probabilidades de transición del modelo son correctas}, y esas probabilidades casi nunca se conocen; se estiman con datos y, peor aún, cambian cuando el sistema ya está en operación.
+
+Busqué un artículo que atacara ese punto débil con las herramientas del curso y encontré el de Zhao et al.\ (2020). Lo elegí porque, en un solo trabajo, usa verosimilitud binomial, priors conjugadas Beta y Gamma, cadenas de Markov en tiempo discreto y continuo, estimación por máxima verosimilitud y Metropolis-Hastings, y porque se publicó en un congreso de ingeniería de software de primer nivel. La pregunta que me hice al leerlo fue concreta: \emph{¿cuánto de lo que el método promete se sostiene en la parte bayesiana, y cuánto descansa en atajos?} Para responderla volví a implementar el método desde las ecuaciones del artículo, sin usar el código de los autores, y comparé mis números con los suyos (\cref{sec:repro}).
+
+% ---------------------------------------------------------------- 3
+\section{Explicación del artículo}
+
+\subsection{Problema}
+
+La verificación probabilística en tiempo de ejecución mantiene un modelo de Markov del sistema y lo vuelve a verificar mientras el sistema opera. Cada transición $i\to j$ tiene una probabilidad $p_{ij}$ (en una DTMC) o una tasa $r_{ij}$ (en una CTMC) que se estima a partir de lo que el sistema va registrando. Si el sistema cambia, por ejemplo porque un sensor se degrada y pasa de 6 a 2 lecturas por segundo, la estimación acumulada mezcla datos de antes y de después del cambio. El resultado es \textbf{un parámetro que no describe ninguno de los dos regímenes}, y el verificador da por buena una propiedad que en realidad ya se viola, o al revés.
+
+Los autores parten de un estimador que ya devuelve intervalos en lugar de valores puntuales, el IPSP de Walter y Augustin (2009), y se plantean tres preguntas: \emph{si} hubo un cambio, \emph{en qué observación} ocurrió y \emph{qué conocimiento previo} conviene usar después de él. Las tres deben responderse con un costo bajo, porque el análisis corre en línea.
+
+\subsection{Método propuesto}
+
+El método, llamado iCPD, encadena cuatro pasos (Fig.~2 del artículo), que resumo en la \cref{fig:flujo}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  paso/.style={draw=acento,fill=fondo,rounded corners=1pt,line width=0.5pt,
+    text width=3.0cm,minimum height=1.9cm,align=center,font=\small},
+  flecha/.style={-{Stealth[length=2.4mm]},line width=0.8pt,color=acento},
+  node distance=0.8cm]
+\node[paso] (a) {\textbf{1. Estimación IPSP}\\[3pt] intervalo $[\lo{p},\hi{p}]$\\[2pt] {\footnotesize\color{tinta2}Ec.~3}};
+\node[paso,draw=naranja,fill=fondonar,right=of a] (b) {\textbf{\color{naranja}2. Disparo}\\[3pt] el ancho vuelve a crecer\\[2pt] {\footnotesize\color{tinta2}Ecs.~9--10}};
+\node[paso,right=of b] (c) {\textbf{3. Punto de cambio}\\[3pt] posterior de $x$ con Metropolis-Hastings\\[2pt] {\footnotesize\color{tinta2}Ecs.~11--17}};
+\node[paso,right=of c] (d) {\textbf{4. Re-estimación}\\[3pt] IPSP desde $\hat{x}$ y re-verificación\\[2pt] {\footnotesize\color{tinta2}Ec.~19}};
+\draw[flecha] (a) -- (b);
+\draw[flecha,color=naranja] (b) -- (c);
+\draw[flecha] (c) -- (d);
+\draw[flecha] (d.south) -- ++(0,-0.55) -| (a.south)
+  node[pos=0.25,below,font=\footnotesize,text=tinta2]{el ciclo vuelve a empezar con las priors nuevas $[n_0]$, $[p_0]$};
+\end{tikzpicture}
+\caption{Flujo de iCPD, elaborado a partir de la Fig.~2 del artículo. Sólo el paso~2 corre en cada observación; el análisis caro (paso~3) se lanza cuando hay conflicto entre prior y datos.}
+\label{fig:flujo}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
+\item \textbf{Estimación por intervalos.} Para cada transición se usa una prior Beta (Gamma, en el caso de tasas), pero sin fijar sus hiperparámetros: se da un intervalo para la media previa $p_0$ y otro para la «fuerza» de la prior $n_0$, que se interpreta como un número de observaciones ficticias. El conjunto de priors produce un conjunto de posteriores, y de él se toman las medias mínima y máxima. Las dos cotas se calculan en tiempo constante (Ec.~3).
+\item \textbf{Disparo.} Mientras los datos concuerdan con la prior, el intervalo se estrecha a medida que llegan observaciones. Cuando la proporción observada sale del intervalo previo hay un conflicto entre prior y datos (Ec.~10), y el ancho del intervalo vuelve a crecer (Ec.~9). Ese crecimiento es la señal para lanzar el análisis caro.
+\item \textbf{Análisis del punto de cambio.} Se supone un único cambio en la ventana de observaciones, en una posición $x$ desconocida, con probabilidad $a$ antes y $b$ después. Los autores escriben la posterior conjunta de $(a,b,x)$ (Ecs.~5--8), sustituyen $a$ y $b$ por sus estimadores de máxima verosimilitud, ponen una prior uniforme sobre $x$ (Ecs.~11--13) y muestrean la posterior de $x$ con Metropolis-Hastings (Ec.~14). La media de las muestras es la estimación $\hat{x}$ (Ec.~16), y el rango de las muestras define las nuevas priors por intervalos (Ec.~17).
+\item \textbf{Re-estimación.} El estimador IPSP se reinicia desde $\hat{x}$ con las priors nuevas, de modo que sólo usa los datos del régimen actual (Ec.~19), y el modelo de Markov se vuelve a verificar con los intervalos resultantes.
+\end{enumerate}
+
+\subsection{Evaluación y resultados según los autores}
+
+En esta subsección sólo resumo lo que reportan los autores; mi opinión va en la \cref{sec:critica}. Plantean cuatro preguntas de investigación: precisión (RQ1), facilidad de configuración (RQ2), costo computacional (RQ3) y apoyo a la verificación (RQ4). Para RQ1--RQ3 generan nueve escenarios sintéticos con una sola transición de una DTMC, con prior $[p_0]=[0.2,0.4]$ y $[n_0]=[10,300]$. La \cref{tab:autores} recoge los resultados principales.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Resultados de los autores en los escenarios iDTMC (Tabla~2 del artículo). $x_t$ es la observación en la que se dispara el análisis.}
+\label{tab:autores}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Esc.} & \textbf{Patrón} & \textbf{Cambio real} & $\boldsymbol{x_t}$ & $\boldsymbol{\hat{x}}$ \\
+\midrule
+A & escalón $0.3\to0.7$ & 500 & 690 & 504 \\
+B & escalón $0.3\to0.5$ & 500 & 976 & 492 \\
+C & escalón $0.3\to0.4$ & 500 & --- & no detectado \\
+D & cuadrado, recuperación normal & 500 y 900 & 623 y 1358 & 499 y 896 \\
+E & cuadrado, recuperación rápida & 500 y 600 & --- & no detectado \\
+F & rampa pronunciada & 500--600 & 750 & 544 \\
+G & rampa gradual & 500--900 & 1003 & 651 \\
+H & escalón temprano & 100 & 131 & 93 \\
+I & sin cambio & --- & --- & sin disparo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{Escenario A.} Reportan una tasa de aceptación de 1733 de 5000 propuestas, 445\,ms de cómputo y nuevas priors $[n_0]=[165,322]$ y $[p_0]=[0.508,0.740]$.
+\item \textbf{Escenario B.} El disparo llega en la observación 976, unas 476 después del cambio, y aun así $\hat{x}=492$ lo ubica bien. La propia tabla muestra que el mecanismo localiza el cambio con precisión pero lo ve tarde; retomo esta latencia en la tarjeta~7.
+\item \textbf{RQ2.} Una ventana deslizante de 500 observaciones sí detecta el escalón pequeño C (en la observación 924) y priors más estrechas detectan el primer cambio de E; combinar ambas cosas en el escenario sin cambio produce cuatro falsas alarmas.
+\item \textbf{RQ3.} El tiempo crece linealmente con el número de iteraciones de MCMC y sólo pasa de un segundo por encima de unas 13\,000; con 2000 iteraciones el error relativo de $\hat{x}$ ya es menor que 0.02.
+\item \textbf{RQ4.} Usan la CTMC de un vehículo submarino autónomo verificada con PRISM-PSY (Češka et al., 2016): un sensor baja de 6 a 2\,Hz en el segundo 300, el análisis se dispara en el 358 y estima el cambio en el 299, y con eso el verificador detecta a tiempo que el requisito de fiabilidad R1 deja de cumplirse.
+\end{itemize}
+
+% ---------------------------------------------------------------- 4
+\section{Relación con el programa}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lcX@{}}
+\toprule
+\textbf{Subtema} & \textbf{Unidad} & \textbf{Cómo lo usa el artículo} \\
+\midrule
+Teorema de Bayes y verosimilitud & \unidad{U1} & Verosimilitud binomial de las transiciones observadas, $p^{n_{ij}}(1-p)^{n_i-n_{ij}}$ (Ec.~1) \\
+Cadenas de Markov (DTMC, CTMC) & \unidad{U2} & Modelo del sistema; las incertidumbres se representan como cadenas de Markov por intervalos (iDTMC, iCTMC) \\
+Estimación por máxima verosimilitud & \unidad{U2} & $\hat a = N/x$ y $\hat b = M/(w-x)$ sustituyen a los parámetros antes y después del cambio (Ecs.~11--13) \\
+Prior conjugada y priors imprecisos & \unidad{U3} & Beta-binomial y Gamma-Poisson con hiperparámetros por intervalos; cotas de la media posterior (Ec.~3) \\
+Posterior del punto de cambio & \unidad{U3} & Posterior conjunta de $(a,b,x)$ con verosimilitud partida en dos tramos (Ecs.~5--8) \\
+Metropolis-Hastings & \unidad{U4} & Muestreo de la posterior de $x$ y construcción de las nuevas priors con las muestras (Ecs.~14--17) \\
+Verificación en tiempo de ejecución & \unidad{U5} & Re-verificación del modelo del vehículo submarino con PRISM-PSY (RQ4) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los subtemas no aparecen sueltos, sino en cadena. La cadena de Markov (U2) es el modelo del sistema y lo que se quiere mantener correcto. La inferencia bayesiana conjugada (U3) alimenta sus parámetros con datos de operación y, gracias a las priors por intervalos, avisa cuando los datos ya no cuadran con lo que se creía. En ese momento entra un segundo modelo bayesiano, el del punto de cambio, cuya posterior no tiene una forma cómoda y se resuelve con MCMC \unidad{U4}. El resultado de ese análisis se convierte otra vez en priors, y el ciclo vuelve a empezar (\cref{fig:flujo}).
+
+% ---------------------------------------------------------------- 5
+\section{Análisis matemático}
+
+\subsection{Ecuación elegida}
+
+Analizo la Ec.~3 del artículo, que da las cotas inferior y superior de la media posterior de una probabilidad de transición cuando la prior Beta se especifica por intervalos. Con la notación simplificada $n=n_i$ (veces que el sistema estuvo en el estado $i$) y $k=n_{ij}$ (veces que pasó de $i$ a $j$):
+\begin{recuadro}{Ec.~3 de Zhao et al.\ (2020), cotas IPSP}
+\[
+\lo{p}_{ij}(n)=
+\begin{cases}
+\dfrac{\hi{n}_0\,\lo{p}_0 + k}{\hi{n}_0+n}, & \text{si } k/n \ge \lo{p}_0,\\[2ex]
+\conf{\dfrac{\lo{n}_0\,\lo{p}_0 + k}{\lo{n}_0+n}}, & \conf{\text{si } k/n < \lo{p}_0,}
+\end{cases}
+\qquad
+\hi{p}_{ij}(n)=
+\begin{cases}
+\dfrac{\hi{n}_0\,\hi{p}_0 + k}{\hi{n}_0+n}, & \text{si } k/n \le \hi{p}_0,\\[2ex]
+\conf{\dfrac{\lo{n}_0\,\hi{p}_0 + k}{\lo{n}_0+n}}, & \conf{\text{si } k/n > \hi{p}_0.}
+\end{cases}
+\]
+\par\smallskip{\footnotesize\color{tinta2}En naranja, las ramas de conflicto: los datos ya salieron del intervalo previo y la cota pasa a usar la prior más débil, $\lo{n}_0$.}
+\end{recuadro}
+
+\subsection{Símbolos y supuestos}
+\begin{itemize}[itemsep=1pt]
+\item $p_{ij}$: probabilidad desconocida de pasar del estado $i$ al $j$.
+\item $n$, $k$: observaciones del estado $i$ y, de ellas, cuántas fueron transiciones a $j$.
+\item $p_0\in[\lo{p}_0,\hi{p}_0]$: media previa de $p_{ij}$; lo que el experto cree antes de ver datos.
+\item $n_0\in[\lo{n}_0,\hi{n}_0]$: fuerza de la prior, equivalente a $n_0$ observaciones ficticias. Un $n_0$ grande significa una prior difícil de mover.
+\item $\lo{p}_{ij}(n)$, $\hi{p}_{ij}(n)$: medias posteriores mínima y máxima sobre todas las priors del rectángulo $[\lo{n}_0,\hi{n}_0]\times[\lo{p}_0,\hi{p}_0]$.
+\end{itemize}
+\textbf{Supuestos:} (i) las transiciones observadas desde $i$ son ensayos de Bernoulli independientes con la misma $p_{ij}$, es decir, el proceso es estacionario dentro de cada régimen; (ii) la familia de priors es la Beta, para que la posterior sea conjugada; (iii) para el análisis del cambio, a lo sumo un cambio dentro de la ventana.
+
+\subsection{De dónde sale: actualización Beta-binomial}
+
+Para una sola prior $p\sim\mathrm{Beta}(\alpha,\beta)$ y $k$ éxitos en $n$ ensayos,
+\[
+p \mid k \;\sim\; \mathrm{Beta}(\alpha + k,\; \beta + n - k),
+\qquad
+\mathbb{E}[p \mid k] = \frac{\alpha + k}{\alpha + \beta + n}.
+\]
+Con la parametrización $n_0=\alpha+\beta$ y $p_0=\alpha/n_0$ la media posterior queda
+\[
+\mathbb{E}[p \mid k] = \frac{n_0\,p_0 + k}{n_0 + n}
+= \impr{\underbrace{\frac{n_0}{n_0+n}}_{\text{peso de la prior}}\,p_0} \;+\; \conf{\underbrace{\frac{n}{n_0+n}}_{\text{peso de los datos}}\,\frac{k}{n}},
+\]
+un promedio ponderado entre la media previa y la proporción observada.
+
+\begin{ideaclave}
+La Ec.~3 es el mínimo y el máximo de esta expresión sobre el rectángulo de priors. En $p_0$ la media es creciente, así que la cota inferior usa $\lo{p}_0$ y la superior $\hi{p}_0$. En $n_0$ depende del signo de $k/n-p_0$: si los datos están por encima de $\lo{p}_0$, una prior más fuerte arrastra la media hacia abajo y por eso la cota inferior usa $\hi{n}_0$; si los datos ya están por debajo de $\lo{p}_0$, la media más baja se logra con la prior más débil, $\lo{n}_0$. Los autores, por tanto, sí hacen variar $n_0$, y lo llevan a los extremos del rectángulo: cada cota se evalúa en $\lo{n}_0$ o en $\hi{n}_0$, nunca en un punto interior. Ese cambio de rama es el que hace crecer el intervalo cuando hay conflicto. Con un único $n_0$ ($\lo{n}_0=\hi{n}_0$) el término de conflicto de la Ec.~9 se anula, el ancho sólo puede decrecer con $n$ y el intervalo no reaccionaría a ningún cambio.
+\end{ideaclave}
+
+El ancho del intervalo (Ec.~9) separa los dos efectos:
+\[
+\hi{p}_{ij}(n)-\lo{p}_{ij}(n)=
+\conf{\underbrace{\frac{n\,(\hi{n}_0-\lo{n}_0)\,\Delta}{(\lo{n}_0+n)(\hi{n}_0+n)}}_{\text{conflicto}}}
++\impr{\underbrace{\frac{\hi{n}_0\,(\hi{p}_0-\lo{p}_0)}{\hi{n}_0+n}}_{\text{imprecisión de la prior}}},
+\qquad
+\Delta=\begin{cases}k/n-\hi{p}_0, & k/n>\hi{p}_0,\\ \lo{p}_0-k/n, & k/n<\lo{p}_0,\\ 0, & \text{en otro caso.}\end{cases}
+\]
+El segundo término decrece siempre con $n$: es la imprecisión de la prior que se va diluyendo. El primero sólo aparece cuando $\Delta>0$, es decir, cuando los datos contradicen la prior. En la \cref{fig:disparo}\,(b) se ve el resultado sobre una secuencia simulada: el ancho baja mientras los datos concuerdan y vuelve a subir tras el cambio.
+
+\subsection{Ejemplo numérico propio}
+
+Tomo una transición que, según el diseño, debería ocurrir con probabilidad alta: $[p_0]=[0.80,0.90]$, con una prior poco firme, $[n_0]=[2,10]$. Comparo dos situaciones con $n=20$.
+
+\begin{tcbraster}[raster columns=2,raster equal height,raster column skip=8pt]
+\begin{recuadro}{Caso 1: concuerdan ($k=18$, $k/n=0.90$)}
+\small
+$k/n=0.90\ge\lo{p}_0$, rama con $\hi{n}_0$:
+\[\lo{p}=\frac{10(0.80)+18}{10+20}=\frac{26}{30}=0.8667\]
+$k/n=0.90\le\hi{p}_0$, rama con $\hi{n}_0$:
+\[\hi{p}=\frac{10(0.90)+18}{10+20}=\frac{27}{30}=0.9000\]
+\textbf{Ancho $=0.0333$.} Con la Ec.~9: $\Delta=0$, sólo queda el segundo término, $10(0.10)/30=0.0333$.
+\end{recuadro}
+\begin{recuadro}{Caso 2: se contradicen ($k=10$, $k/n=0.50$)}
+\small
+$k/n=0.50<\lo{p}_0$, rama con \conf{$\lo{n}_0$}:
+\[\lo{p}=\frac{2(0.80)+10}{2+20}=\frac{11.6}{22}=0.5273\]
+$k/n=0.50\le\hi{p}_0$, rama con $\hi{n}_0$:
+\[\hi{p}=\frac{10(0.90)+10}{10+20}=\frac{19}{30}=0.6333\]
+\textbf{Ancho $=0.1061$.} Con la Ec.~9: $\Delta=0.80-0.50=0.30$; primer término $20(8)(0.30)/(22\cdot30)=\conf{0.0727}$, segundo \impr{$0.0333$}; total $0.1061$.
+\end{recuadro}
+\end{tcbraster}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=28cm,y=1cm,font=\footnotesize]
+\fill[acento!12] (0.80,-0.35) rectangle (0.90,1.75);
+\node[above,text=acento] at (0.85,1.75) {prior $[p_0]=[0.80,0.90]$};
+\draw[tinta2,-{Stealth[length=2mm]}] (0.45,-0.35) -- (0.955,-0.35);
+\foreach \v in {0.45,0.50,...,0.95} {
+  \draw[tinta2] (\v,-0.40) -- (\v,-0.30);
+  \node[below,text=tinta2] at (\v,-0.40) {\pgfmathprintnumber[fixed,precision=2,zerofill]{\v}};
+}
+% Caso 1
+\node[left,text=acento,font=\footnotesize\bfseries] at (0.45,1.2) {Caso 1};
+\draw[acento,line width=4pt] (0.8667,1.2) -- (0.9000,1.2);
+\draw[acento,fill=white,line width=0.8pt] (0.90,1.2) circle (2.2pt);
+\node[above,text=acento] at (0.8833,1.3) {ancho $0.0333$};
+% Caso 2
+\node[left,text=naranja,font=\footnotesize\bfseries] at (0.45,0.4) {Caso 2};
+\draw[naranja,line width=4pt] (0.5273,0.4) -- (0.6333,0.4);
+\draw[naranja,fill=white,line width=0.8pt] (0.50,0.4) circle (2.2pt);
+\node[draw=tinta2,fill=tinta2,diamond,inner sep=1.6pt] at (0.6167,0.4) {};
+\node[above,text=naranja] at (0.5803,0.5) {ancho $0.1061$};
+% leyenda
+\begin{scope}[shift={(0.70,0.95)}]
+\draw[fill=white,line width=0.7pt] (0,0) circle (2pt); \node[right] at (0.004,0) {$k/n$};
+\node[draw=tinta2,fill=tinta2,diamond,inner sep=1.4pt] at (0,-0.4) {}; \node[right] at (0.004,-0.4) {prior única ($n_0=10$, $p_0=0.85$)};
+\end{scope}
+\end{tikzpicture}
+\caption{Los dos casos del ejemplo sobre la recta de probabilidades. Las barras son los intervalos IPSP; con el mismo $n=20$, el del caso 2 es tres veces más ancho.}
+\label{fig:casos}
+\end{figure}
+
+Con el mismo número de observaciones, el intervalo es tres veces más ancho cuando hay conflicto (\cref{fig:casos}). Una sola prior Beta no daría esa señal: con $n_0=10$ y $p_0=0.85$ la media posterior del caso~2 sería $0.6167$, un número que parece tan confiable como el del caso~1. Los dos casos los verifiqué también con el script de la \cref{sec:repro}.
+
+\begin{ideaclave}
+El intervalo dice dos cosas a la vez: dónde está probablemente $p$ y que la prior quedó en entredicho.
+\end{ideaclave}
+
+\subsection{El procedimiento de detección del cambio}
+
+Una vez disparado el análisis, la ventana contiene $w$ observaciones $o_1,\dots,o_w\in\{0,1\}$. Si el cambio ocurre después de la observación $x$, con $N(x)=\sum_{k\le x}o_k$ y $M(x)=\sum_{k>x}o_k$ la verosimilitud es
+\[
+L(a,b,x)=\underbrace{a^{N}(1-a)^{x-N}}_{\text{antes del cambio}}\;\underbrace{b^{M}(1-b)^{w-x-M}}_{\text{después del cambio}}.
+\]
+Los autores no integran $a$ y $b$: los fijan en $\hat a=N/x$ y $\hat b=M/(w-x)$, lo que da una verosimilitud perfilada que sólo depende de $x$,
+\begin{recuadro}{Ecs.~11--13: verosimilitud perfilada y posterior de $x$}
+\[
+L_X(x)=\frac{N^{N}(x-N)^{x-N}\,M^{M}(w-x-M)^{w-x-M}}{x^{x}\,(w-x)^{w-x}},
+\qquad
+f(x\mid\text{datos})=\frac{L_X(x)}{\sum_{x'}L_X(x')},
+\]
+\end{recuadro}
+con la convención $0^0=1$ y una prior uniforme $1/w$ sobre $x$. Esta posterior se muestrea con Metropolis-Hastings; $\hat{x}$ es la media de las muestras $x_1,\dots,x_m$ y las priors nuevas son $[n_0]=[w-\max x_i,\,w-\min x_i]$ y $[p_0]=[\min b_i,\,\max b_i]$, con $b_i=M(x_i)/(w-x_i)$ (Ecs.~14--17).
+
+Lo calculé a mano para una ventana pequeña, $o=(0,0,1,0,0,1,1,1,1,1)$, $w=10$. Para $x=5$: $N=1$, $x-N=4$, $M=5$, $w-x-M=0$, así que
+\[
+L_X(5)=\frac{1^1\cdot4^4\cdot5^5\cdot0^0}{5^5\cdot5^5}=\frac{256}{3125}=0.0819.
+\]
+Repitiendo para $x=1,\dots,9$ y normalizando, la posterior pone $0.577$ en $x=5$, $0.155$ en $x=6$ y $0.078$ en $x=2$; el resto queda por debajo de $0.06$ (\cref{fig:juguete}). El máximo cae donde termina el último cero antes de la racha de unos, que es lo que uno esperaría.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth,height=5.0cm,
+  ybar,bar width=14pt,
+  ymin=0,ymax=0.68,
+  xmin=0.4,xmax=9.6,
+  xtick={1,...,9},
+  xlabel={posición del cambio $x$},ylabel={$f(x\mid\text{datos})$},
+  axis lines*=left,
+  ymajorgrids,grid style={tinta2!20},
+  tick label style={font=\footnotesize},label style={font=\footnotesize},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=1},
+  nodes near coords,
+  nodes near coords style={font=\scriptsize,text=tinta2,
+    /pgf/number format/fixed,/pgf/number format/precision=3,/pgf/number format/fixed zerofill},
+  enlarge x limits=false,
+]
+\addplot[bar shift=0pt,fill=acento!70,draw=none] coordinates
+  {(1,0.023) (2,0.078) (3,0.016) (4,0.050) (6,0.155) (7,0.059) (8,0.028) (9,0.015)};
+\addplot[bar shift=0pt,fill=naranja,draw=none] coordinates {(5,0.577)};
+\end{axis}
+\end{tikzpicture}
+\caption{Posterior exacta de $x$ para la ventana de juguete $o=(0,0,1,0,0,1,1,1,1,1)$. En naranja, la moda, en $x=5$.}
+\label{fig:juguete}
+\end{figure}
+
+\begin{ideaclave}
+El ejemplo también deja ver algo que vuelve en la crítica: $x$ sólo toma $w-1$ valores, y la posterior se puede sumar completa.
+\end{ideaclave}
+
+Hasta aquí entendí el método en detalle y lo pude reproducir (\cref{sec:repro}). Lo que no pude reconstruir desde el texto es la propuesta exacta de Metropolis-Hastings ni desde qué observación se empieza a vigilar el ancho; los dos detalles los tuve que fijar yo.
+
+% ---------------------------------------------------------------- 6
+\section{Utilidad y discusión crítica}\label{sec:critica}
+
+\subsection{Para qué sirve}
+
+En la práctica, el método resuelve un problema real de los sistemas autónomos: mantener la verificación al día sin reprocesar todo el historial en cada paso. El disparo cuesta lo mismo que actualizar dos fracciones, el análisis caro sólo corre cuando hace falta, y el ciclo se cierra solo: detectar, estimar el cambio, rehacer las priors y volver a verificar. Para mi tesis la idea útil es otra: \textbf{tratar los parámetros de un modelo de calidad como intervalos y usar el ancho del intervalo como alarma}. Si un refinamiento C4 se justifica con un modelo de Markov, la fiabilidad que se «conserva» debería expresarse como un intervalo que se recalcula con datos de operación, y un conflicto prior-datos marcaría el momento de revisar la justificación del refinamiento.
+
+\subsection{Limitaciones (opinión propia)}
+
+Agrupo las limitaciones por el tipo de problema: bayesianas, computacionales, de modelo y de evaluación. Los números que cito salen de \texttt{src/critical\_checks.py} salvo que diga otra cosa.
+
+\subsubsection*{Problemas bayesianos}
+\begin{tcbraster}[raster columns=1,raster row skip=10pt]
+\begin{limite}{1}{Bayesiano sólo de nombre en el cambio}
+La Ec.~5 escribe una prior conjunta $f(a,b,x)$ sin factorizarla, y la Prop.~3.2 la elimina al sustituir $a$ y $b$ por sus estimadores de máxima verosimilitud. La independencia $f(a,b,x)=f(a)f(b)f(x)$ es razonable con un único cambio, porque nada liga el nivel anterior con el posterior ni con el momento del cambio, pero el artículo no la declara, y el análisis del cambio queda como bayesiano empírico. Los autores dan dos razones: evitar elicitar una prior conjunta $f(a,b,x)$, difícil de obtener de expertos, y que antes del cambio no hay conflicto (así que $a$ queda bien estimado) mientras que después no hay conocimiento previo sobre $b$; añaden que cuesta menos que un muestreo de Gibbs. Son razones atendibles, pero el atajo evita una integral que ya tiene forma cerrada.
+\alternativa Con $a\sim\operatorname{Beta}(\alpha_a,\beta_a)$ y $b\sim\operatorname{Beta}(\alpha_b,\beta_b)$ independientes,
+\begin{align*}
+p(\text{datos}\mid x)&=\frac{B(\alpha_a+N,\,\beta_a+x-N)}{B(\alpha_a,\beta_a)}\\
+&\quad\cdot\frac{B(\alpha_b+M,\,\beta_b+w-x-M)}{B(\alpha_b,\beta_b)},
+\end{align*}
+que también cuesta $O(w)$: 0.3\,ms con $w=737$, frente a 0.04\,ms del perfil, por evaluar funciones Beta. En mis datos casi no cambia el resultado. En la ventana de A ambas dan moda 502 e intervalo del 95\,\% $[498,510]$. En 200 réplicas de A el cambio cae dentro de la ventana en 190, y el intervalo cubre $x=500$ en 183 con el perfil y en 183 con la marginal. El argumento es de principio: no había nada que ahorrar.
+\end{limite}
+\begin{limite}{2}{Priors nuevas: estrechas no es lo mismo que rígidas}
+La Ec.~17 toma el mínimo y el máximo de las muestras, así que la anchura de las priors nuevas depende de un par de muestras raras y de la cadena (en 100 semillas, $\lo{n}_0$ va de 208 a 482). Esa anchura decide lo que pasa después, y fallan los dos extremos. Vigilando $b=0.7$ sin segundo cambio, mis priors ($[n_0]=[217,246]$, $[p_0]=[0.678,0.707]$) disparan en las 300 corridas, en la primera observación vigilada: $k/n$ sale de una banda de 0.03 por puro ruido. Las publicadas ($[165,322]$, $[0.508,0.740]$) disparan en el 5\,\%, pero no ven una caída $0.7\to0.5$ en 700 observaciones (0 de 300) y tardan una mediana de 280 en ver una caída a 0.3. La prior estrecha da hipersensibilidad, no rigidez; la rigidez viene de la banda ancha unida al acumulado $k/n$. De ahí una tensión interna: el paso que resuelve el primer cambio deja mal preparada la vigilancia del segundo, que el método confunde con ruido si la banda es estrecha o ve tarde, o nunca, si es ancha.
+\alternativa Fijar la anchura por la tasa de falsas alarmas que se acepta, no por los extremos de una cadena, y construirla con la incertidumbre propagada (tarjeta~3).
+\end{limite}
+\begin{limite}{3}{La incertidumbre de $\hat{x}$ no pasa a las priors}
+Las priors nuevas se calculan con los datos posteriores a un $\hat{x}$ fijo, como si el cambio se conociera. Si $\hat{x}$ cae unas observaciones antes o después, se mezclan datos de los dos regímenes, y la incertidumbre binomial de $b$ también se descarta.
+\alternativa Promediar sobre la posterior de $x$ al construir las priors, o ensancharlas según su dispersión (\cref{fig:priorsinc}).
+\end{limite}
+\begin{limite}{4}{La prior uniforme sobre $x$ ignora el disparo}
+La Ec.~13 pone una prior uniforme sobre $x$ ($1/n_i$ en el artículo, $1/w$ en mi notación). Al disparar se saben dos cosas. La primera ya está en el modelo: la ventana termina en $x_t$, luego $x<x_t$. La segunda no: entre el cambio y el disparo hay un retraso cuya distribución depende de la historia (mediana de 49 a 506 observaciones según el salto $0.3\to0.7$ ocurra en la 150 o en la 1500). La prior coherente condiciona en el propio disparo,
+\[
+f(x\mid\text{disparo en }x_t)\;\propto\;f_X(x)\,P(T=x_t\mid x),
+\]
+donde $T$ es el instante de disparo. Una ventana fija $[x_t-k,\,x_t]$ no sirve: con $k=200$ dejaría fuera el cambio real cuando la historia es larga.
+\alternativa Estimar $P(T=x_t\mid x)$ por simulación con las priors vigentes. No medí cuánto cambia $\hat{x}$.
+\end{limite}
+\end{tcbraster}
+
+\subsubsection*{Problemas computacionales}
+\begin{tcbraster}[raster columns=1,raster row skip=10pt]
+\begin{limite}{5}{MCMC donde no hace falta}
+El punto de cambio es un entero entre 1 y $w-1$, y su posterior se evalúa completa en $O(w)$ con sumas acumuladas. Con $w=737$ eso tarda 0.04\,ms en mi equipo, frente a 2.6\,ms de 5000 pasos de Metropolis-Hastings en Python; el artículo reporta 445\,ms para el análisis con 5000 propuestas (1733 aceptadas). Los tiempos no son comparables entre equipos, pero el error sí: en 100 semillas la desviación estándar de $\hat{x}$ es 0.2 con una propuesta de desviación 32, 56 con 8 y 156 con 2. La media exacta (504.0) no depende de semilla, propuesta ni calentamiento.
+\alternativa En este problema la vía exacta es estrictamente superior: más barata, sin error de Monte Carlo y sin parámetros de ajuste.
+\end{limite}
+\begin{limite}{6}{Sin diagnósticos de convergencia}
+El único control que reportan es la tasa de aceptación, entre 0.20 y 0.24, que no dice si la cadena llegó al modo. En mi reproducción la posterior de A tiene varios picos (\cref{fig:posterior}) y, con mi propuesta por defecto (desviación 8, 500 de calentamiento), 17 de 100 cadenas terminan con $\hat{x}$ a más de 10 observaciones de la media exacta.
+\alternativa Varias cadenas, $\hat R$ y tamaño efectivo de muestra (Gelman et al., 2013, cap.~11), o simplemente el cálculo exacto de la tarjeta~5.
+\end{limite}
+\end{tcbraster}
+
+\subsubsection*{Problemas del modelo}
+\begin{tcbraster}[raster columns=1,raster row skip=10pt]
+\begin{limite}{7}{El disparo mide conflicto, no cambio}
+El ancho crece cuando la proporción acumulada sale de la banda de la prior, no cuando cambia el parámetro. Un cambio que deja $k/n$ dentro de la banda nunca dispara: en C ($0.3\to0.4$ con $[p_0]=[0.2,0.4]$) el término de conflicto es nulo. Los autores lo reconocen (§4.3: $n_{ij}/n_i$ se acerca asintóticamente a 0.4 sin superarlo); lo que añado es medir su alcance y compararlo con un detector clásico. Como $k/n$ es acumulada, el retraso crece con la historia previa. Además, el disparo no controla el error tipo~I: su tasa de falsas alarmas depende de la prior y de la observación desde la que se vigila. Sin cambio, en 200 corridas dispara 47 veces vigilando desde la 50, 14 desde la 100, 2 desde la 200 y 1 desde la 300, y con priors estrechas dispara siempre (tarjeta~2). Los autores sostienen que sus cuatro falsas alarmas de RQ2 tuvieron un efecto menor, porque el intervalo casi siempre contuvo el valor real. Aun así, una falsa alarma no es inocua: basta una racha atípica para lanzar el análisis, que estima un $\hat{x}$ inexistente y rehace las priors con datos de un solo régimen, de modo que la verificación siguiente descansa sobre un cambio que no ocurrió. El caso C tampoco es menor: si la transición representa un fallo, pasar de 0.3 a 0.4 puede separar cumplir de violar un acuerdo de nivel de servicio, así que es una limitación funcional y no sólo estadística. El remedio que proponen los autores, priors o ventanas más estrechas, recupera la detección a cambio de falsas alarmas, y el artículo no resuelve ese compromiso.
+\alternativa Elegir la configuración del disparo (tamaño de ventana y anchura de la prior) por una tasa de falsas alarmas objetivo y reportar el retraso medio, como se hace con CUSUM o la razón de verosimilitud generalizada (\cref{fig:puntociego}). La ventana deslizante ya la ofrecen los autores (§3.1 y RQ2); lo que falta es el criterio para fijarla.
+\end{limite}
+\begin{limite}{8}{Un solo cambio por análisis}
+Si en la ventana hay dos cambios, como en el escenario E, el modelo de un único $x$ está mal especificado. Una rampa gradual tampoco se resume bien en un punto (escenario G: rampa 500--900, $\hat{x}=651$).
+\alternativa Hay inferencia exacta para cambios múltiples (Fearnhead, 2006) y detección bayesiana en línea (Adams y MacKay, 2007), que el artículo no discute.
+\end{limite}
+\end{tcbraster}
+
+\subsubsection*{Problemas de evaluación}
+\begin{tcbraster}[raster columns=1,raster row skip=8pt]
+\begin{limite}{9}{Evaluación débil}
+Hay una sola corrida por escenario, sin repeticiones ni variabilidad, y los datos son sintéticos y binomiales, justo los que el modelo supone. El escalón pequeño C no se detecta, y la solución que proponen, ventanas y priors más estrechas, vuelve a traer falsas alarmas.
+Los autores descartan comparar con métodos clásicos de punto de cambio porque «resuelven otro problema». La dicotomía es falsa: debajo del disparo hay una secuencia de Bernoulli cuya probabilidad cambia, que es el problema canónico de CUSUM y de la razón de verosimilitud generalizada.
+\alternativa Comparar sobre la misma secuencia binaria y con el mismo presupuesto de falsas alarmas, como hago en la \cref{sec:puntosciegos} (el CUSUM detecta C en 198 de 200 corridas), y repetir cada escenario para dar tasas en lugar de casos.
+\end{limite}
+\end{tcbraster}
+
+\subsection{Los dos puntos ciegos, con datos}\label{sec:puntosciegos}
+
+Las tarjetas 7 y 3 se pueden medir con la misma reimplementación (\texttt{src/blind\_spots.py}). Para cada punto ciego muestro el fallo y una alternativa calibrada con el mismo presupuesto de falsas alarmas que tiene el iCPD.
+
+\paragraph{Tarjeta 7: un detector que mide cambio.} La alternativa es un CUSUM de Bernoulli,
+\begin{equation*}
+S_t=\max\bigl(0,\;S_{t-1}+\ell_t\bigr),\qquad
+\ell_t=\begin{cases}\log(p_1/p_0) & \text{si hay éxito},\\ \log\bigl((1-p_1)/(1-p_0)\bigr) & \text{si no},\end{cases}
+\end{equation*}
+que alarma cuando $S_t>h$. Fijé $h$ con las 200 corridas sin cambio para que diera las mismas 14 falsas alarmas que el iCPD vigilando desde la observación 100; en C quedó $h=6.23$. En C el iCPD logra 1 detección real y 6 falsas en 200 corridas; el CUSUM, 198 reales y 2 falsas, con un retraso mediano de 192 observaciones (\cref{fig:puntociego}). El segundo hallazgo es el retraso: con un salto $0.3\to0.7$, el retraso mediano del iCPD pasa de 49 a 506 observaciones cuando el cambio ocurre en la 150 o en la 1500, porque $k/n$ arrastra toda la historia previa; el del CUSUM se queda cerca de 20 porque $S_t$ se reinicia en cero. La ventaja tiene un precio: el CUSUM necesita un valor $p_1$ contra el que comparar (0.4 en C, 0.7 en A), y el iCPD no.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_punto_ciego.pdf}
+\caption{Punto ciego de la tarjeta 7. (a) En una corrida de C, $k/n$ no sale de la banda $[0.2,0.4]$ y el conflicto es nulo. (b) El CUSUM de la misma serie cruza $h$ en la observación 592. (c) Retraso mediano (barras: percentiles 5--95) según cuánta historia hay antes de un salto $0.3\to0.7$. (d) Detecciones reales y falsas en 200 corridas de C con el mismo presupuesto de falsas alarmas.}
+\label{fig:puntociego}
+\end{figure}
+
+\paragraph{Tarjeta 3: priors que cargan la incertidumbre.} En lugar de fijar $\hat{x}$, sorteo $x$ de su posterior exacta y, dado $x$, la probabilidad posterior al cambio de
+\begin{equation*}
+b\mid x\sim\operatorname{Beta}\bigl(1+M_x,\;1+(w-x)-M_x\bigr),
+\end{equation*}
+donde $M_x$ es el número de éxitos después de $x$. La prior nueva para $p_0$ es el intervalo del 2.5 al 97.5\,\% de esas muestras. En la corrida de A sale $[0.640,0.757]$, contra $[0.678,0.707]$ con la Ec.~17 (\cref{fig:priorsinc}). Repetido en 200 corridas, el intervalo de la Ec.~17 contiene al $b$ real (0.7) en el 56\,\% de los casos y el propagado en el 95\,\%, al costo de duplicar el ancho mediano (0.067 frente a 0.141). Como $x$ queda bien identificado en A, casi toda la ganancia viene de no descartar la incertidumbre binomial de $b$; la parte que aporta $x$ es pequeña, y se volvería importante con cambios más chicos o ventanas más cortas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_priors_incertidumbre.pdf}
+\caption{Punto ciego de la tarjeta 3. (a) Muestras de $b$ con $x$ sorteado de su posterior, densidad con $\hat{x}=504$ fijo (línea discontinua) y los tres intervalos para la prior nueva. (b) Cobertura del $b$ real en 200 corridas y ancho mediano de cada intervalo.}
+\label{fig:priorsinc}
+\end{figure}
+
+\subsection{Intento de reproducción}\label{sec:repro}
+
+No instalé PRISM ni Storm ni ejecuté el código de los autores (la razón y cómo verifiqué la reimplementación están en el anexo). Reimplementé en Python el iCPD para una transición de DTMC (\texttt{src/icpd\_repro.py} en \url{https://github.com/amc42357/interval-change-point-critical-analysis}), siguiendo las Ecs.~3, 9, 10, 11--17, y simulé los escenarios A, B, C y H y el escenario sin cambio. Además de MCMC calculé la posterior exacta.
+
+\begin{nota}{}{Supuestos míos (el artículo no los precisa)}
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{Disparo:} el primer $n$ en el que el ancho de la Ec.~9 crece, vigilando desde la observación 100.
+\item \textbf{Propuesta de Metropolis-Hastings:} paseo aleatorio gaussiano redondeado, con desviación de 8 observaciones, 5000 iteraciones y 500 de calentamiento.
+\end{enumerate}
+\end{nota}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_disparo_A.pdf}
+\caption{Escenario A ($0.3\to0.7$ en la observación 500), corrida única. (a) Cotas IPSP y proporción acumulada $k/n$, con la banda de la prior $[0.2,0.4]$, el cambio real en 500 y el disparo en 737. (b) Ancho del intervalo según la Ec.~9.}
+\label{fig:disparo}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_posterior_A.pdf}
+\caption{Punto de cambio en el escenario A. (a) Traza de Metropolis-Hastings, 5000 iteraciones con 500 de calentamiento. (b) Las 4500 muestras frente a la posterior exacta: $\hat{x}=504$ (media), moda en 502 y cambio real en 500.}
+\label{fig:posterior}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_replicas.pdf}
+\caption{Dispersión en 200 repeticiones. (a) Retraso del disparo respecto al cambio real; en A y B hubo 6 disparos antes del cambio. (b) Error de $\hat{x}$. Se marcan la mediana y el rango p5--p95; los rombos naranjas son los valores publicados.}
+\label{fig:replicas}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\small
+\caption{Reproducción propia frente a lo publicado. Corrida única con semilla fija y, para la dispersión, 200 repeticiones con la posterior exacta. La última columna marca si el valor publicado cae dentro de mi rango p5--p95.}
+\label{tab:repro}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Publicado}} & \multicolumn{3}{c}{\textbf{Reproducción}} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+\textbf{Esc.} & $x_t$ & $\hat{x}$ & $x_t$ (corrida) & $x_t$ mediana [p5, p95] & $\hat{x}$ mediana & \textbf{En rango} \\
+\midrule
+A & 690 & 504 & 737 & 667 [601, 737] & 499.7 & Sí \\
+B & 976 & 492 & 1061 & 983 [771, 1313] & 500.6 & Sí \\
+C & --- & --- & --- & detectado en 7/200 & --- & --- \\
+H & 131 & 93 & 154 & 137 [107, 164] & 98.7 & Sí \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Lo que coincide.} Los disparos publicados caen dentro de mi rango del 5 al 95\,\% en A, B y H, y las medianas de $\hat{x}$ quedan a menos de 2 observaciones del cambio real (\cref{tab:repro,fig:replicas}). El escalón pequeño C casi nunca se detecta, igual que en el artículo, y la razón es estructural: con $0.4$ en el borde de la prior, la proporción acumulada no sale de la banda y no hay conflicto que medir. De mis 7 detecciones, 6 ocurrieron entre las observaciones 100 y 106, antes del cambio, y son falsas alarmas. En la corrida del escenario A, MCMC da $\hat{x}=504.0$, el mismo valor que la posterior exacta, con aceptación de 0.33 y una distancia de variación total de 0.046 entre las muestras y la posterior exacta (\cref{fig:posterior}).
+
+\paragraph{Lo que no coincide o no esperaba.} Mis priors nuevas para A, $[n_0]=[217,246]$ y $[p_0]=[0.678,0.707]$, son mucho más estrechas que las publicadas ($[165,322]$ y $[0.508,0.740]$). Esto refuerza la crítica a la Ec.~17, porque el resultado depende de detalles del muestreo que el artículo no reporta, y con una prior tan estrecha el disparo salta en cuanto se vuelve a vigilar (tarjetas~2 y~3). Una explicación probable \emph{(inferida)}: en su Fig.~4A el mínimo de las muestras de $x$ es 368, lejos de la moda, lo que sugiere que conservan las muestras iniciales de la cadena, mientras que yo descarto 500 de calentamiento; además ajustan la propuesta para una aceptación de 0.20--0.24 y la mía da 0.33.
+
+\medskip
+\noindent\begin{minipage}[c]{0.50\textwidth}
+La regla de disparo, además, es muy sensible a cuándo se empieza a vigilar. En el escenario sin cambio, con 200 repeticiones, obtuve \textbf{47 falsas alarmas} si se vigila desde la observación 50, \textbf{14} desde la 100, \textbf{2} desde la 200 y \textbf{1} desde la 300 (\cref{fig:falsas}). El artículo reporta cero en una sola corrida, sin decir cuál fue su criterio.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../figures/fig_falsas_alarmas.pdf}
+\captionof{figure}{Falsas alarmas en 200 repeticiones sin cambio, según desde dónde se vigila. En naranja, el valor elegido (100).}
+\label{fig:falsas}
+\end{minipage}
+
+% ---------------------------------------------------------------- 7
+\section{Conclusiones}
+
+El artículo combina bien dos ideas bayesianas: usar priors imprecisas para medir el conflicto entre lo que se creía y lo que se observa, y usar esa medida como disparo barato de un análisis más caro.
+
+Aprendí a leer la Ec.~3 como un promedio ponderado optimizado sobre un rectángulo de priors, y entendí por qué el ancho del intervalo sirve como alarma: una prior única nunca dice que se equivocó.
+
+\paragraph{Qué refuto, qué no y qué aporto.} Lo que refuto son decisiones de implementación, no la idea. Tres quedan desmentidas con cifras: la necesidad de MCMC, porque la posterior exacta del entero $x$ cuesta $O(w)$ (0.04\,ms frente a 2.6\,ms de mi Metropolis-Hastings, y sin error de Monte Carlo); el atajo de máxima verosimilitud, porque la integral Beta-Beta tiene forma cerrada al mismo orden de costo; y la calibración del disparo, porque C se detecta en 7 de 200 corridas y las falsas alarmas van de 47 a 1 según desde dónde se vigile. No refuto el núcleo IPSP (Ecs.~3 y~9), el uso del ancho como señal de conflicto, la arquitectura de cuatro pasos ni el valor de unir verificación en tiempo de ejecución, puntos de cambio y priors imprecisas. Lo que aporto es una reproducción desde cero, sin el código de los autores, que coincide en A, B y H; un procedimiento exacto y más barato; la tensión interna de las priors nuevas; y el traslado de la idea a mi tesis. Dicho en una frase, el artículo no está mal: su núcleo es sólido, y lo que cuestiono son atajos que se pueden sustituir sin tocarlo.
+
+\begin{tcbraster}[raster columns=1,raster row skip=10pt]
+\begin{cuadrante}{acento}{Se sostiene}
+La parte de priors por intervalos es sólida y tiene forma cerrada, y la reproduje sin dificultad.
+\end{cuadrante}
+\begin{cuadrante}{naranja}{Se apoya en atajos}
+La parte del punto de cambio funciona en los escenarios que los autores eligieron, pero se apoya en atajos (estimadores de máxima verosimilitud, MCMC sin diagnósticos, rango mínimo-máximo de las muestras) que no se justifican cuando la posterior exacta cuesta $O(w)$. El disparo detecta conflicto prior-datos, no cambio, y su tasa de falsas alarmas no está calibrada.
+\end{cuadrante}
+\begin{cuadrante}{tinta2}{Preguntas abiertas}
+\begin{itemize}[leftmargin=1.1em]
+\item Cómo elegir $[n_0]$ y $[p_0]$ sin un experto.
+\item Cómo tratar más de un cambio por ventana.
+\item Cómo controlar formalmente la tasa de falsas alarmas del disparo.
+\item Si la posterior de $x$ está calibrada y cómo llevar su incertidumbre a las priors nuevas.
+\end{itemize}
+\end{cuadrante}
+\begin{cuadrante}{acento}{Para mi tesis}
+Usaría la parte IPSP tal cual, para expresar la fiabilidad de un componente como intervalo, y reemplazaría el análisis por MCMC por la posterior exacta con $a$ y $b$ integrados. La reimplementación es en sí la aportación metodológica de este análisis: con la posterior exacta como referencia y réplicas con semilla fija, cada objeción queda en cifras que se pueden comprobar.
+\end{cuadrante}
+\end{tcbraster}
+
+% ---------------------------------------------------------------- 8
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\begin{itemize}[leftmargin=1.5em,itemindent=-1.5em,itemsep=3pt]
+\item[] Adams, R. P., \& MacKay, D. J. C. (2007). \emph{Bayesian online changepoint detection} (arXiv:0710.3742). arXiv. \url{https://doi.org/10.48550/arXiv.0710.3742}
+\item[] Češka, M., Pilař, P., Paoletti, N., Brim, L., \& Kwiatkowska, M. (2016). PRISM-PSY: Precise GPU-accelerated parameter synthesis for stochastic systems. En \emph{Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2016)} (LNCS 9636, pp.~367--384). Springer. \url{https://doi.org/10.1007/978-3-662-49674-9_21}
+\item[] Evans, M., \& Moshonov, H. (2006). Checking for prior-data conflict. \emph{Bayesian Analysis, 1}(4), 893--914. \url{https://doi.org/10.1214/06-BA129}
+\item[] Fearnhead, P. (2006). Exact and efficient Bayesian inference for multiple changepoint problems. \emph{Statistics and Computing, 16}(2), 203--213. \url{https://doi.org/10.1007/s11222-006-8450-8}
+\item[] Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., \& Rubin, D. B. (2013). \emph{Bayesian data analysis} (3.ª ed.). CRC Press.
+\item[] Walter, G., \& Augustin, T. (2009). Imprecision and prior-data conflict in generalized Bayesian inference. \emph{Journal of Statistical Theory and Practice, 3}(1), 255--271. \url{https://doi.org/10.1080/15598608.2009.10411924}
+\item[] Zhao, X., Calinescu, R., Gerasimou, S., Robu, V., \& Flynn, D. (2020). Interval change-point detection for runtime probabilistic model checking. En \emph{Proceedings of the 35th IEEE/ACM International Conference on Automated Software Engineering} (pp.~163--174). ACM. \url{https://doi.org/10.1145/3324884.3416565}
+\end{itemize}
+
+% ---------------------------------------------------------------- Anexo
+\newpage
+\appendix
+\section*{Anexo. Bitácora de búsqueda}
+\addcontentsline{toc}{section}{Anexo. Bitácora de búsqueda}
+
+\subsection*{Cadenas y fuentes}
+\begingroup\small
+\noindent\begin{tabularx}{\textwidth}{@{}Xl@{}}
+\toprule
+\textbf{Cadena} & \textbf{Dónde} \\
+\midrule
+\texttt{"Bayesian" "probabilistic model checking" runtime} & Google Scholar, ACM DL \\
+\texttt{"imprecise prior" "Markov chain" verification} & Google Scholar, arXiv \\
+\texttt{"change-point detection" Bayesian "model checking"} & Google Scholar \\
+\texttt{"Bayesian inference" "software reliability"} & Google Scholar, IEEE Xplore \\
+\texttt{"Bayesian network" software architecture} & Google Scholar \\
+\texttt{"hidden Markov model" software verification} & Google Scholar \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\medskip
+Filtros: 2018 en adelante, texto completo gratuito, sede indexada o congreso CORE A/A*. Los DOI se comprobaron en doi.org y Crossref; los textos se obtuvieron de repositorios institucionales y arXiv, sin pago. El artículo elegido es la versión aceptada depositada en White Rose (\href{https://eprints.whiterose.ac.uk/164829/}{eprints.whiterose.ac.uk/164829}); su DOI y su paginación se cotejaron con la ficha de ACM Digital Library, y en las referencias se cita la versión publicada. El PDF leído se entrega junto con este reporte.
+
+\subsection*{Candidatos}
+\begingroup\small
+\noindent\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Artículo} & \textbf{Decisión} \\
+\midrule
+\textbf{Zhao et al.\ (2020), ASE} & \textbf{Elegido: cubre U1--U5 e incluye MCMC} \\
+Zhao et al.\ (2019), AAAI & Alternativa: más didáctico, sin MCMC \\
+Zhao et al.\ (2024), Comm.\ Eng. & Muy denso; indexación no confirmada \\
+Suilen et al.\ (2022), NeurIPS & Sin DOI editorial \\
+Zhao et al.\ (2020), IST & Sin cadenas de Markov \\
+Salako y Zhao (2023), TSE & Demasiado técnico para exponer \\
+Bishop et al.\ (2022), ISSRE & Alejado de la arquitectura \\
+Wijesuriya y Abate (2019), QEST & Sede más débil \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\subsection*{Referencias de los artículos considerados}
+Referencias completas (APA 7) de los candidatos que no se eligieron; el elegido está en las Referencias. Autores, año, sede, páginas y DOI se cotejaron con Crossref (con DataCite para el DOI de arXiv).
+
+\begin{itemize}[leftmargin=1.5em,itemindent=-1.5em,itemsep=3pt]
+\small
+\item[] Bishop, P., Povyakalo, A., \& Strigini, L. (2022). Bootstrapping confidence in future safety from past safe operation. En \emph{2022 IEEE 33rd International Symposium on Software Reliability Engineering (ISSRE)} (pp.~97--108). IEEE. \url{https://doi.org/10.1109/ISSRE55969.2022.00020}
+\item[] Salako, K., \& Zhao, X. (2023). The unnecessity of assuming statistically independent tests in Bayesian software reliability assessments. \emph{IEEE Transactions on Software Engineering, 49}(4), 2829--2838. \url{https://doi.org/10.1109/TSE.2022.3233802}
+\item[] Suilen, M., Simão, T. D., Parker, D., \& Jansen, N. (2022). \emph{Robust anytime learning of Markov decision processes} (arXiv:2205.15827). arXiv. \url{https://doi.org/10.48550/arXiv.2205.15827}
+\item[] Wijesuriya, V. B., \& Abate, A. (2019). Bayes-adaptive planning for data-efficient verification of uncertain Markov decision processes. En D.~Parker \& V.~Wolf (Eds.), \emph{Quantitative evaluation of systems (QEST 2019)} (pp.~91--108). Springer. \url{https://doi.org/10.1007/978-3-030-30281-8_6}
+\item[] Zhao, X., Gerasimou, S., Calinescu, R., Imrie, C., Robu, V., \& Flynn, D. (2024). Bayesian learning for the robust verification of autonomous robots. \emph{Communications Engineering, 3}, Artículo~18. \url{https://doi.org/10.1038/s44172-024-00162-y}
+\item[] Zhao, X., Robu, V., Flynn, D., Dinmohammadi, F., Fisher, M., \& Webster, M. (2019). Probabilistic model checking of robots deployed in extreme environments. \emph{Proceedings of the AAAI Conference on Artificial Intelligence, 33}(1), 8066--8074. \url{https://doi.org/10.1609/aaai.v33i01.33018066}
+\item[] Zhao, X., Salako, K., Strigini, L., Robu, V., \& Flynn, D. (2020). Assessing safety-critical systems from operational testing: A study on autonomous vehicles. \emph{Information and Software Technology, 128}, Artículo~106393. \url{https://doi.org/10.1016/j.infsof.2020.106393}
+\end{itemize}
+
+\subsection*{Otras fuentes consultadas}
+Para entender el artículo se consultaron además las referencias que el propio texto usa para el estimador IPSP (Walter y Augustin, 2009) y para el conflicto prior-datos (Evans y Moshonov, 2006), y el capítulo de Metropolis-Hastings de Gelman et al.\ (2013).
+
+\subsection*{Código de los autores}
+Los autores publican su código (\href{https://github.com/x-y-zhao/iCPD}{github.com/x-y-zhao/iCPD}). No lo descargué ni lo ejecuté, ni instalé PRISM o Storm: decidí reimplementar el método desde las ecuaciones del artículo, porque el objetivo era comprobar que entendía cada paso y poder contrastar cada resultado contra una referencia independiente. La reimplementación (\texttt{src/icpd\_repro.py}) la verifiqué de tres maneras: reproduce los dos casos del ejemplo numérico calculados a mano en la sección~5; su Metropolis-Hastings coincide con la posterior exacta del punto de cambio (distancia de variación total 0.046 en el escenario A); y los disparos publicados caen dentro de mi rango del 5 al 95\,\% en A, B y H. La consecuencia es que no puedo atribuir las diferencias que encontré (por ejemplo, las priors nuevas) a un detalle concreto del código original.
+
+\subsection*{Dificultades del experimento}
+\begin{itemize}[itemsep=3pt]
+\item \textbf{Cuándo empezar a vigilar.} El artículo no lo dice. Mi primera regla disparaba en cuanto la proporción salía del intervalo previo, desde la observación 20, y disparaba en la 20 en todos los escenarios: en 200 repeticiones sin cambio dio 113 falsas alarmas. La cambié por «el ancho de la Ec.~9 crece», vigilando desde la observación 100, y bajaron a 14. El número depende mucho de esa elección: 47 desde la 50, 2 desde la 200 y 1 desde la 300.
+\item \textbf{Ajustar Metropolis-Hastings.} Tampoco se especifica la propuesta. Con un paseo aleatorio de desviación 60 la aceptación quedó cerca de 0.05 y las muestras se alejaban de la posterior exacta (distancia de variación total 0.21). Con desviación 8 la aceptación subió a 0.26--0.45 y la distancia bajó a 0.046.
+\item \textbf{Saber si la cadena convergió.} En el escenario A la posterior tiene varios picos cercanos (alrededor de 499, 502, 506 y 508), y la moda (502) no coincide con la media (504). Sin una referencia no habría podido distinguir un buen muestreo de uno atascado en un pico; por eso calculé también la posterior exacta y comparé contra ella.
+\item \textbf{Comparar una corrida contra otra.} Mi primera corrida del escenario A disparó en 737 y la de los autores en 690. Para saber si la diferencia era un error mío o simple variabilidad hice 200 repeticiones: el 690 publicado queda dentro de mi rango del 5 al 95\,\%, igual que en B y H.
+\item \textbf{Contar bien las detecciones.} En el escenario C hubo 7 disparos en 200 repeticiones, pero 6 ocurrieron entre las observaciones 100 y 106, antes del cambio real en la 500, y el otro llegó hasta la 1477. Tuve que revisar la posición de cada disparo para no contar las falsas alarmas como aciertos.
+\item \textbf{Priors nuevas que no cuadran.} Las de la Ec.~17 me salieron mucho más estrechas que las publicadas ($[217,246]$ frente a $[165,322]$ en $n_0$). Dependen del mínimo y el máximo de las muestras y de detalles del muestreo que el artículo no reporta. Al cotejar con su Fig.~4A encontré una explicación probable \emph{(inferida)}: su mínimo de $x$ es 368, lo que sugiere que conservan las muestras iniciales de la cadena, y yo descarto 500.
+\item \textbf{Cotejar con el artículo antes de exponer.} Al releerlo completo encontré que había transcrito mal el escenario E (cambios en 500 y 600) y que debía atribuir a los autores el reconocimiento del punto ciego de C, la ventana deslizante y sus razones para usar estimadores de máxima verosimilitud. Lo corregí en este reporte.
+\end{itemize}
+
+\subsection*{Herramientas}
+\begingroup\small
+\noindent\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Herramienta} & \textbf{Uso} \\
+\midrule
+Google Scholar, ACM DL, IEEE Xplore, arXiv & Búsqueda y fichas editoriales \\
+doi.org, CORE Rankings & Verificar DOI y nivel de los congresos \\
+Repositorios White Rose, City, Glasgow, Oxford & Versiones aceptadas de acceso libre \\
+Python 3 con NumPy y Matplotlib (vía \texttt{uv}) & Reproducción y figuras \\
+LuaLaTeX & Composición del reporte; referencias en APA 7 escritas a mano, sin gestor \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\clearpage
+\section*{Anexo. Bitácora del desarrollo del problema}
+\addcontentsline{toc}{section}{Anexo. Bitácora del desarrollo del problema}
+
+Registro de las actividades, en orden, desde el encargo hasta la versión entregada. Las dificultades del experimento y cómo se resolvieron están en el anexo anterior; las cifras salen de \texttt{src/} y \texttt{results/} y se pueden regenerar.
+
+\begingroup\small
+\noindent\begin{tabularx}{\textwidth}{@{}p{2.1cm}X@{}}
+\toprule
+\textbf{Fecha} & \textbf{Actividad, resultado o decisión} \\
+\midrule
+14 nov 2026 & Encargo del proyecto en la clase de la semana 10. Leí la consigna y fijé la pregunta de búsqueda: inferencia bayesiana aplicada a la verificación probabilística de software, cercana a mi tema de tesis. \\
+14--15 nov & Búsqueda con las seis cadenas del anexo anterior; ocho candidatos, con DOI y sede comprobados. \\
+15 nov & Elegí Zhao et al.\ (2020) porque cubre las cinco unidades e incluye MCMC. Obtuve la versión aceptada en White Rose, la leí completa y extraje las Ecs.~1--17 y la configuración de los escenarios. \\
+15 nov & Reimplementé el método en Python para los escenarios A, B, C, H y sin cambio. Lo verifiqué contra los dos casos del ejemplo numérico calculados a mano y contra la posterior exacta del punto de cambio. \\
+15 nov & Ajusté Metropolis-Hastings: con paso 60 la aceptación era de 0.05 y la distancia a la posterior exacta de 0.21; con paso 8, aceptación de 0.26--0.45 y distancia de 0.046. \\
+15 nov & Fijé cuándo empezar a vigilar, que el artículo no especifica: desde $n=20$ el disparo saltaba siempre (113 falsas alarmas en 200 corridas sin cambio); desde $n=100$ bajaron a 14. Primer borrador del reporte con las figuras. \\
+16 nov & Medí la latencia del disparo en B (476 observaciones después del cambio), la tensión de las priors nuevas ante un segundo cambio y el costo de una falsa alarma. Comparé con un CUSUM calibrado a las mismas 14 falsas alarmas. Redacté las conclusiones: qué refuto, qué no y qué aporto. \\
+24 nov & Portada, referencias de los artículos descartados y justificación de la reimplementación. Primera versión de las diapositivas (11) y reporte de 21 páginas. \\
+27 nov & Diapositivas: ecuaciones compuestas en \LaTeX, paleta compartida con las figuras y versión final de 18 diapositivas. \\
+27 nov & Cotejo con el artículo completo: corregí el escenario E (cambios en 500 y 600) y el resumen de RQ2, y atribuí a los autores lo que ellos mismos reconocen (punto ciego de C, ventana deslizante, razones para el MLE). Reporte de 22 páginas. \\
+3 dic & Cotejé el reporte con la ficha oficial del proyecto (estructura obligatoria, tabla de correspondencia, extensión) y añadí esta bitácora del desarrollo. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\end{document}

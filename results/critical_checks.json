@@ -1,0 +1,128 @@
+{
+  "cost": {
+    "w": 737,
+    "ms_exact": 0.037,
+    "ms_mh_5000": 2.6,
+    "x_mean_exact": 504.0,
+    "mh_by_step": {
+      "2.0": {
+        "x_hat_sd": 155.86,
+        "chains_off_by_10": 42,
+        "x_hat_range": [
+          26.9,
+          541.2
+        ],
+        "n0_lo_range": [
+          38,
+          663
+        ],
+        "n0_hi_range": [
+          242,
+          734
+        ]
+      },
+      "8.0": {
+        "x_hat_sd": 56.13,
+        "chains_off_by_10": 17,
+        "x_hat_range": [
+          172.4,
+          504.6
+        ],
+        "n0_lo_range": [
+          208,
+          482
+        ],
+        "n0_hi_range": [
+          243,
+          725
+        ]
+      },
+      "32.0": {
+        "x_hat_sd": 0.21,
+        "chains_off_by_10": 0,
+        "x_hat_range": [
+          503.5,
+          504.7
+        ],
+        "n0_lo_range": [
+          212,
+          225
+        ],
+        "n0_hi_range": [
+          242,
+          252
+        ]
+      }
+    },
+    "mh_first_sample": 593
+  },
+  "bayes_vs_profile": {
+    "profile": {
+      "map": 502,
+      "mean": 504.0,
+      "ci95": [
+        498,
+        510
+      ]
+    },
+    "marginal": {
+      "map": 502,
+      "mean": 504.1,
+      "ci95": [
+        498,
+        510
+      ]
+    },
+    "ms_marginal": 0.27
+  },
+  "coverage_profile_vs_marginal": {
+    "reps": 200,
+    "windows_with_change": 190,
+    "profile": 183,
+    "marginal": 183
+  },
+  "narrow_priors": {
+    "mine": {
+      "conflict_term_scale": 29.0,
+      "imprecision_term_scale": 0.029,
+      "no_change_trigger_rate": 1.0,
+      "no_change_trigger_median": 21.0,
+      "to_0.5": {
+        "fired_before_change": 300,
+        "detected_after_change": 0,
+        "missed": 0,
+        "delay_median": null
+      },
+      "to_0.3": {
+        "fired_before_change": 300,
+        "detected_after_change": 0,
+        "missed": 0,
+        "delay_median": null
+      }
+    },
+    "published": {
+      "conflict_term_scale": 157.0,
+      "imprecision_term_scale": 0.232,
+      "no_change_trigger_rate": 0.053,
+      "no_change_trigger_median": 22.0,
+      "to_0.5": {
+        "fired_before_change": 7,
+        "detected_after_change": 0,
+        "missed": 293,
+        "delay_median": null
+      },
+      "to_0.3": {
+        "fired_before_change": 7,
+        "detected_after_change": 293,
+        "missed": 0,
+        "delay_median": 280.0
+      }
+    },
+    "setup": {
+      "reps": 300,
+      "horizon": 1000,
+      "warmup": 20,
+      "change_at": 300
+    }
+  }
+}
